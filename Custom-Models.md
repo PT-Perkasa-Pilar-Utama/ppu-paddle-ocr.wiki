@@ -1,0 +1,87 @@
+# Custom Models
+
+The default mobile models cover most cases. Reach for custom models when you need higher accuracy, faster inference on specific hardware, or recognition of domain-specific glyphs.
+
+## Server-grade models
+
+PP-OCRv5 ships in **mobile** and **server** variants. Server models are several × larger but noticeably more accurate on small text and unusual fonts.
+
+```ts
+const MODEL_BASE =
+  "https://media.githubusercontent.com/media/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
+const DICT_BASE =
+  "https://raw.githubusercontent.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
+
+const service = new PaddleOcrService({
+  model: {
+    detection: `${MODEL_BASE}/detection/PP-OCRv5_server_det_infer.onnx`,
+    recognition: `${MODEL_BASE}/recognition/multi/en/v5/en_PP-OCRv5_server_rec_infer.onnx`,
+    charactersDictionary: `${DICT_BASE}/recognition/multi/en/v5/ppocrv5_en_dict.txt`,
+  },
+});
+```
+
+You can mix-and-match — e.g., mobile detection + server recognition if detection is fine but recognition needs the upgrade.
+
+## INT8 quantization
+
+Dynamically quantizing the recognition model's transformer MatMul ops to INT8 yields **20–50% speedup** on:
+
+- x86-64 CPUs with VNNI (most Intel from Ice Lake, AMD Zen 4+)
+- WebAssembly (browsers, Cloudflare Workers, etc.)
+
+Measured accuracy on the bundled benchmark: **99.22% → 99.22%** (no loss).
+
+**Apple Silicon (M-series) is the exception.** The FP32 NEON/Accelerate kernels outperform the INT8 MLAS path. Stick with FP32 on macOS ARM64.
+
+### Quantize a model
+
+```bash
+pip install onnxruntime onnx sympy
+python examples/quantize-onnx.py /path/to/en_PP-OCRv5_mobile_rec_infer.onnx
+# emits en_PP-OCRv5_mobile_rec_infer_int8.onnx
+```
+
+Use it:
+
+```ts
+const service = new PaddleOcrService({
+  model: {
+    recognition: "https://example.com/en_PP-OCRv5_mobile_rec_infer_int8.onnx",
+  },
+});
+```
+
+Pre-quantized INT8 `.ort` variants are available in the [models repo](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models).
+
+## Bring your own model
+
+Custom PaddlePaddle models need to be converted to ONNX first. See [examples/convert-onnx.ipynb](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/blob/main/examples/convert-onnx.ipynb) for a runnable notebook.
+
+Once converted, point the service at the files (paths, URLs, or `ArrayBuffer`s):
+
+```ts
+const service = new PaddleOcrService({
+  model: {
+    detection: "./models/custom-det.onnx",
+    recognition: "https://example.com/models/custom-rec.onnx",
+    charactersDictionary: dictArrayBuffer,
+  },
+});
+```
+
+## Hot-swapping models
+
+```ts
+await service.changeDetectionModel("./models/new-det.onnx");
+await service.changeRecognitionModel("./models/new-rec.onnx");
+await service.changeTextDictionary("./models/new-dict.txt");
+```
+
+Useful for multi-tenant servers where each tenant has their own fine-tuned recognizer.
+
+## Known limitations
+
+- **Tables**: text inside cells is detected, but row/column structure is not preserved. Use a layout model (PP-DocLayoutV2/V3 in the models repo) if you need it.
+- **Math formulas**: not supported by the standard recognition models.
+- **Hand-writing**: PP-OCRv5 is trained primarily on printed text; cursive and rough handwriting will score poorly.
