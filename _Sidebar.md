@@ -2,6 +2,8 @@
 
 - [[Home]]
 - [[Getting Started]]
+- [[Command-Line Interface|CLI]]
+- [[Docker & REST API|Docker and REST API]]
 - [[Receipt and Document OCR]]
 - [[Multilingual Setup]]
 - [[WebGPU and Browser]]

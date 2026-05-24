@@ -9,6 +9,8 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 | If you want to…                                       | Read                                                              |
 | :---------------------------------------------------- | :---------------------------------------------------------------- |
 | Install and run your first OCR call                   | [[Getting Started]]                                               |
+| OCR an image straight from the terminal               | [[Command-Line Interface|CLI]]                                    |
+| Run OCR as a REST API / Docker container              | [[Docker & REST API|Docker and REST API]]                         |
 | OCR receipts, invoices, or scanned documents          | [[Receipt and Document OCR]]                                      |
 | Recognize non-English text (Thai, Arabic, Cyrillic, …)| [[Multilingual Setup]]                                            |
 | Run OCR in a browser or browser extension             | [[WebGPU and Browser]]                                            |

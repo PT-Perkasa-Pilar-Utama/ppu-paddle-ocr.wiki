@@ -2,6 +2,21 @@
 
 Common issues, ordered roughly by how often people hit them.
 
+## CLI: `ERR_MODULE_NOT_FOUND: onnxruntime-node`
+
+A `bunx`/`npx ppu-paddle-ocr` run crashes importing `onnxruntime-node`. This is
+a **stale runner cache** — the package was cached before `onnxruntime-node`
+became an auto-installed optional dependency, so the cached copy lacks it.
+
+```bash
+bun pm cache rm        # clears Bun's install cache + cached bunx packages
+# or pin a version (fresh cache key):
+bunx ppu-paddle-ocr@latest recognize receipt.jpg
+```
+
+A fresh install on any other machine already works. See the [[CLI]] page for the
+full command reference.
+
 ## "ENOENT" or hang on first `initialize()` (Node/Bun)
 
 The library downloads default models to `~/.cache/ppu-paddle-ocr` on first run. If you're behind a corporate proxy or running offline, that download fails.
