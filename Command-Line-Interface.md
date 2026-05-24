@@ -37,12 +37,30 @@ bunx ppu-paddle-ocr@latest recognize receipt.jpg
 npx  ppu-paddle-ocr@5.7.1 recognize receipt.jpg
 ```
 
-If you'd rather have the command on your `PATH`:
+### Global install
+
+Install globally to get a `ppu-paddle-ocr` command on your `PATH` — then run it
+from any directory, no `bunx`/`npx`:
 
 ```bash
-npm install -g ppu-paddle-ocr
+npm install -g ppu-paddle-ocr      # or: bun add -g ppu-paddle-ocr
 ppu-paddle-ocr recognize receipt.jpg
+ppu-paddle-ocr --version
 ```
+
+The install creates an executable shim (`$(npm prefix -g)/bin/ppu-paddle-ocr`,
+or `~/.bun/bin/ppu-paddle-ocr` for bun) and pulls `onnxruntime-node`
+automatically. Things to know:
+
+- **bun**: make sure `~/.bun/bin` is on your `PATH` (npm's global bin usually
+  already is). If you get `command not found`, add it:
+  `export PATH="$HOME/.bun/bin:$PATH"`.
+- **Updates are manual** — a global install pins the version until you re-run
+  `npm install -g ppu-paddle-ocr@latest`. (`bunx`/`npx` always fetch the latest,
+  but can serve a stale cache — see [Troubleshooting](#troubleshooting); a global
+  install avoids that, at the cost of owning upgrades yourself.)
+- It's still the Node/Bun build — a global install gives you a global *command*,
+  not a standalone binary, so Node or Bun must be installed.
 
 **Runtime requirements:**
 
