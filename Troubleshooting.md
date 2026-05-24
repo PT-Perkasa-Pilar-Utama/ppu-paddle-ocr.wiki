@@ -14,7 +14,7 @@ bun pm cache rm        # clears Bun's install cache + cached bunx packages
 bunx ppu-paddle-ocr@latest recognize receipt.jpg
 ```
 
-A fresh install on any other machine already works. See the [[CLI]] page for the
+A fresh install on any other machine already works. See the [[Command-Line Interface]] page for the
 full command reference.
 
 ## "ENOENT" or hang on first `initialize()` (Node/Bun)

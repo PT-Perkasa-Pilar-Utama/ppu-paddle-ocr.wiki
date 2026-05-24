@@ -66,8 +66,8 @@ The `box` is `[[x1,y1],[x2,y2],[x3,y3],[x4,y4]]` — the four corners of the det
 
 ## 5. Next steps
 
-- Skip the code — OCR from the terminal → [[Command-Line Interface|CLI]]
-- Run OCR as a REST API / Docker container → [[Docker & REST API|Docker and REST API]]
+- Skip the code — OCR from the terminal → [[Command-Line Interface]]
+- Run OCR as a REST API / Docker container → [[Docker and REST API]]
 - Add preprocessing for noisy scans → [[Receipt and Document OCR]]
 - Switch to a non-English language → [[Multilingual Setup]]
 - Run in a browser → [[WebGPU and Browser]]

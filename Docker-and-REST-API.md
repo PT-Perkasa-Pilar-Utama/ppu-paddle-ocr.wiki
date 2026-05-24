@@ -6,7 +6,7 @@ production-grade REST API around the library (Hono + Bun), shipped as a Docker
 image with the models pre-baked.
 
 For embedding the SDK in your own code use [[Getting Started]]; for a one-shot
-terminal command use the [[CLI]].
+terminal command use the [[Command-Line Interface]].
 
 ## Run it
 
