@@ -2,20 +2,21 @@
 
 Common issues, ordered roughly by how often people hit them.
 
-## CLI: `ERR_MODULE_NOT_FOUND: onnxruntime-node`
+## `onnxruntime-node` not found
 
-A `bunx`/`npx ppu-paddle-ocr` run crashes importing `onnxruntime-node`. This is
-a **stale runner cache** — the package was cached before `onnxruntime-node`
-became an auto-installed optional dependency, so the cached copy lacks it.
+Since v6.0.1, `onnxruntime-node` is an **optional peer dependency** - it is not
+installed automatically (keeping the base install ~45MB instead of ~317MB).
+Install it alongside the package:
 
 ```bash
-bun pm cache rm        # clears Bun's install cache + cached bunx packages
-# or pin a version (fresh cache key):
-bunx ppu-paddle-ocr@latest recognize receipt.jpg
+npm install ppu-paddle-ocr onnxruntime-node
+# zero-install CLI runs need both packages:
+npx -p onnxruntime-node -p ppu-paddle-ocr ppu-paddle-ocr recognize receipt.jpg
 ```
 
-A fresh install on any other machine already works. See the [[Command-Line Interface]] page for the
-full command reference.
+The same applies per target: `onnxruntime-web` for browsers,
+`onnxruntime-react-native` for mobile. See the [[Command-Line Interface]] page
+for the full command reference.
 
 ## "ENOENT" or hang on first `initialize()` (Node/Bun)
 
@@ -57,7 +58,7 @@ Set `wasmPaths` **before** `initialize()`.
 Check, in order:
 
 1. **Are you re-initializing per request?** `new PaddleOcrService()` + `initialize()` is the slow part. Reuse one instance per process.
-2. **Strategy**: switch from `per-box` → `per-line` → `cross-line` for higher throughput. See [[Receipt and Document OCR]].
+2. **Strategy**: switch from `per-box` -> `per-line` -> `cross-line` for higher throughput. See [[Receipt and Document OCR]].
 3. **WebGPU available but not used?** Check `await isWebGpuAvailable()`. If it returns false, your browser/OS doesn't support it.
 4. **INT8 on Apple Silicon**: INT8 is slower than FP32 on M-series chips. Use FP32. See [[Custom Models]].
 5. **Engine**: `canvas-native` is lighter to load but `opencv` produces slightly tighter detection boxes. The speed delta on small images is small.
@@ -75,10 +76,10 @@ tail -c 1 my-dict.txt | xxd     # should show 0a
 
 ## "OpenCV not initialized" in a browser extension
 
-`ppu-paddle-ocr/web` doesn't bundle OpenCV.js — it uses `canvas-native`. Make sure you're importing from `/web`, not the main entry point:
+`ppu-paddle-ocr/web` doesn't bundle OpenCV.js - it uses `canvas-native`. Make sure you're importing from `/web`, not the main entry point:
 
 ```ts
-import { PaddleOcrService } from "ppu-paddle-ocr/web";  // ✓
+import { PaddleOcrService } from "ppu-paddle-ocr/web";  // correct
 // not: import { PaddleOcrService } from "ppu-paddle-ocr";
 ```
 
@@ -92,9 +93,10 @@ If you're done with the service entirely (e.g., a one-shot script), call `await 
 
 ## Empty result on a clearly readable image
 
-1. **Resolution too low.** Detection's `maxSideLength` defaults to 640 — text smaller than ~12px after that downscale won't be detected. For tiny text, increase `maxSideLength` to 960 or 1280.
+1. **Resolution too low.** Detection's `maxSideLength` defaults to 640 - text smaller than ~12px after that downscale won't be detected. For tiny text, increase `maxSideLength` to 960 or 1280.
 2. **Contrast too low.** Run a `.grayscale().blur()` preprocessing pass (see [[Receipt and Document OCR]]).
-3. **Wrong script.** The default models are English; non-Latin text won't recognize even if detected. See [[Multilingual Setup]].
+3. **Unsupported script.** The default v6 models cover 50+ languages, but a specialist script may still do better with its dedicated per-language model. See [[Multilingual Setup]].
+4. **Detection finds regions but recognition returns nothing?** Run `service.detect(image)` (or `ppu-paddle-ocr detect img.jpg`) to see the boxes - if boxes exist, the problem is on the recognition side (script/model); if not, it's detection tuning.
 
 ## Still stuck
 

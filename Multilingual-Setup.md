@@ -1,28 +1,31 @@
 # Multilingual Setup
 
-The default models recognize **English**. PP-OCRv5 supports 40+ languages across Latin, Cyrillic, Arabic, Indic, CJK, and Thai scripts — you opt in by pointing the service at the matching recognition model and dictionary.
+Since v6, the default models are **already multilingual**: PP-OCRv6 small is one unified detection + recognition pair covering **50+ languages** across Latin, Cyrillic, Arabic, Indic, CJK, and Thai scripts. For most non-English workloads you don't need to configure anything - just `recognize()`.
 
-The detection model is **script-agnostic**: one detection model finds text regardless of language. Only the recognition model and dictionary need to change.
+Reach for a **per-language PP-OCRv5 model** when a specialist script needs the dedicated recognizer (or you want to compare accuracy on a specific language). The detection model is script-agnostic; only the recognition model and dictionary change.
 
-## Where the models live
+## The easy path: presets
 
-Pre-converted ONNX models are hosted at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models>.
+Every pre-converted model bundle is exposed as a named preset - import it and pass it as `model`:
 
-Two CDN bases you'll use:
+```ts
+import { PaddleOcrService, V5_THAI_MOBILE_MODEL } from "ppu-paddle-ocr";
+
+const service = new PaddleOcrService({ model: V5_THAI_MOBILE_MODEL });
+await service.initialize();
+```
+
+Available language presets: `V5_ARABIC_MOBILE_MODEL`, `V5_CYRILLIC_MOBILE_MODEL`, `V5_DEVANAGARI_MOBILE_MODEL`, `V5_GREEK_MOBILE_MODEL`, `V5_ESLAV_MOBILE_MODEL`, `V5_KOREAN_MOBILE_MODEL`, `V5_LATIN_MOBILE_MODEL`, `V5_TAMIL_MOBILE_MODEL`, `V5_TELUGU_MOBILE_MODEL`, `V5_THAI_MOBILE_MODEL`, plus `V3_JAPANESE_MOBILE_MODEL`. On the CLI, the same presets are kebab-case: `--model v5-thai-mobile`.
+
+## The manual path: raw URLs
+
+Pre-converted ONNX models are hosted at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models>. Two CDN bases:
 
 ```ts
 const MODEL_BASE =
   "https://media.githubusercontent.com/media/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
 const DICT_BASE =
   "https://raw.githubusercontent.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
-```
-
-Models are stored with Git LFS (hence `media.githubusercontent.com`); dictionaries are plain text (hence `raw.githubusercontent.com`).
-
-## Example: Thai
-
-```ts
-import { PaddleOcrService } from "ppu-paddle-ocr";
 
 const service = new PaddleOcrService({
   model: {
@@ -31,11 +34,9 @@ const service = new PaddleOcrService({
     charactersDictionary: `${DICT_BASE}/recognition/multi/thai/v5/ppocrv5_th_dict.txt`,
   },
 });
-
-await service.initialize();
 ```
 
-The structure is the same for every language — swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, `japan/ja`, etc.).
+Models are stored with Git LFS (hence `media.githubusercontent.com`); dictionaries are plain text (hence `raw.githubusercontent.com`). The structure is the same for every language - swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, etc.).
 
 ## Switching languages at runtime
 
@@ -62,13 +63,13 @@ const result = await service.recognize(image, {
 
 ## Supported scripts
 
-| Script         | Examples                                                  |
-| :------------- | :-------------------------------------------------------- |
-| Latin          | English, French, German, Italian, Spanish, Portuguese, +40 |
-| Cyrillic       | Russian, Ukrainian, Bulgarian, Kazakh, Serbian, +30        |
-| Arabic         | Arabic, Persian, Urdu, Kurdish                             |
-| Indic          | Hindi (Devanagari), Tamil, Telugu                          |
-| East Asian     | Korean, Japanese                                           |
-| Southeast Asian| Thai                                                       |
+| Script          | Examples                                                   |
+| :-------------- | :--------------------------------------------------------- |
+| Latin           | English, French, German, Italian, Spanish, Portuguese, +40 |
+| Cyrillic        | Russian, Ukrainian, Bulgarian, Kazakh, Serbian, +30        |
+| Arabic          | Arabic, Persian, Urdu, Kurdish                              |
+| Indic           | Hindi (Devanagari), Tamil, Telugu                           |
+| East Asian      | Korean, Japanese                                            |
+| Southeast Asian | Thai                                                        |
 
 Browse the full list under `recognition/multi/` in the [models repo](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models).

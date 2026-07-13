@@ -1,7 +1,7 @@
 # Docker and REST API
 
-When the consumer isn't a JS/TS program — another language, a different service,
-or you just want a language-agnostic HTTP boundary — run **`apps/serve`**: a
+When the consumer isn't a JS/TS program - another language, a different service,
+or you just want a language-agnostic HTTP boundary - run **`apps/serve`**: a
 production-grade REST API around the library (Hono + Bun), shipped as a Docker
 image with the models pre-baked.
 
@@ -28,7 +28,7 @@ with `-e` env vars (see [Configuration](#configuration)).
 ```bash
 cd apps/serve
 bun install
-cp .env.example .env          # optional — sane defaults otherwise
+cp .env.example .env          # optional - sane defaults otherwise
 bun run dev                   # watch mode on http://localhost:8080
 ```
 
@@ -51,17 +51,18 @@ auth, rate limiting and IP rules, Prometheus metrics, and an OpenAPI spec.
 
 | Method | Path                      | Purpose                                                        |
 | :----- | :------------------------ | :------------------------------------------------------------- |
-| POST   | `/v1/ocr`                 | Sync OCR — `multipart/form-data` (`file`) or JSON `{ source }` |
-| POST   | `/v1/ocr/batch`           | Sync batch — JSON `{ sources: string[] }`                      |
-| POST   | `/v1/ocr/stream`          | SSE — one event per image as it finishes                       |
-| POST   | `/v1/ocr/async`           | Enqueue a batch → `202 { taskId }`                             |
+| POST   | `/v1/ocr`                 | Sync OCR - `multipart/form-data` (`file`) or JSON `{ source }` |
+| POST   | `/v1/detect`              | Detection only - boxes, no recognition (same input as `/v1/ocr`) |
+| POST   | `/v1/ocr/batch`           | Sync batch - JSON `{ sources: string[] }`                      |
+| POST   | `/v1/ocr/stream`          | SSE - one event per image as it finishes                       |
+| POST   | `/v1/ocr/async`           | Enqueue a batch -> `202 { taskId }`                            |
 | GET    | `/v1/tasks/:id`           | Task status                                                    |
 | GET    | `/v1/tasks/:id/result`    | Task result (`409` until done)                                 |
 | DELETE | `/v1/tasks/:id`           | Cancel a task                                                  |
 | GET    | `/v1/models`              | Engines, strategies, defaults                                  |
-| GET    | `/health` · `/ready`      | Liveness · readiness (`200` once warmed)                       |
+| GET    | `/health` / `/ready`      | Liveness / readiness (`200` once warmed)                       |
 | GET    | `/metrics`                | Prometheus                                                     |
-| GET    | `/docs` · `/openapi.json` | Scalar UI · spec                                               |
+| GET    | `/docs` / `/openapi.json` | Scalar UI / spec                                               |
 
 ### Input
 
@@ -69,7 +70,7 @@ auth, rate limiting and IP rules, Prometheus metrics, and an OpenAPI spec.
 
 ```jsonc
 {
-  "source": "data:image/jpeg;base64,…",  // data: URI, or an allowlisted https URL
+  "source": "data:image/jpeg;base64,...",  // data: URI, or an allowlisted https URL
   "strategy": "per-line",                 // per-box | per-line | cross-line
   "flatten": false,
   "engine": "opencv"                      // opencv | canvas-native
@@ -82,6 +83,15 @@ rejected** and URL fetches refuse redirects, so the API never reads arbitrary
 host files or gets steered off-allowlist. Uploads are sniffed by magic bytes;
 non-images get a `400`, not a `500`.
 
+`POST /v1/detect` takes the same input (`file` or `{ source, engine? }`;
+`strategy`/`flatten` don't apply) and returns
+`{ boxes: [{ x, y, width, height }] }` - detection inference only, no
+recognition. Its `metadata` carries `speed`, `count`, and `engine`.
+
+```bash
+curl -F file=@receipt.jpg http://localhost:8080/v1/detect
+```
+
 ### Response envelope
 
 Every JSON response carries the request id (also in the `X-Request-Id` header):
@@ -90,12 +100,12 @@ Every JSON response carries the request id (also in the `X-Request-Id` header):
 // success
 {
   "status": "success",
-  "version": "0.1.0",
-  "metadata": { "id": "<request-id>", "speed": 0.27, "confidence": 0.95, "engine": "opencv", "strategy": "per-line" },
-  "data": { "text": "…", "lines": [ … ], "confidence": 0.95 }
+  "version": "0.2.0",
+  "metadata": { "id": "<request-id>", "speed": 0.27, "confidence": 0.95, "engine": "opencv", "strategy": "per-box" },
+  "data": { "text": "...", "lines": [ ... ], "confidence": 0.95 }
 }
 // error
-{ "status": "error", "version": "0.1.0", "data": { "message": "…", "requestId": "<request-id>" } }
+{ "status": "error", "version": "0.2.0", "data": { "message": "...", "requestId": "<request-id>" } }
 ```
 
 `/metrics` is the only exception (Prometheus text).
@@ -108,8 +118,8 @@ Set via `-e` (Docker) or `.env`. Full annotated list in `apps/serve/.env.example
 | :---------------------------------------------------- | :----------------- | :------------------------------------------------------------------ |
 | `API_ENV`                                             | `development`      | `development` \| `production`                                       |
 | `PORT` / `HOST`                                       | `8080` / `0.0.0.0` |                                                                     |
-| `SECRET_KEY`                                          | —                  | If set, `Bearer <key>` required on `/v1/*` (`openssl rand -hex 32`) |
-| `IP_WHITE_LIST` / `IP_DENY_LIST`                      | `*` / —            | Comma lists; `*` allows all (deny still applies)                    |
+| `SECRET_KEY`                                          | -                  | If set, `Bearer <key>` required on `/v1/*` (`openssl rand -hex 32`) |
+| `IP_WHITE_LIST` / `IP_DENY_LIST`                      | `*` / -            | Comma lists; `*` allows all (deny still applies)                    |
 | `CORS_ORIGINS`                                        | `*`                | Comma list or `*`                                                   |
 | `DOCS_ENABLED`                                        | `true`             | Serve `/docs` + `/openapi.json`                                     |
 | `RATE_LIMIT_ENABLED`                                  | `true`             | Fixed-window per client IP on `/v1/*`                               |
@@ -118,13 +128,13 @@ Set via `-e` (Docker) or `.env`. Full annotated list in `apps/serve/.env.example
 | `MAX_UPLOAD_BYTES`                                    | `10485760`         | Per-image cap (10 MiB)                                              |
 | `MAX_BATCH_IMAGES`                                    | `32`               |                                                                     |
 | `EXECUTION_PROVIDERS`                                 | `cpu`              | Comma list, e.g. `cuda,cpu`                                         |
-| `DEFAULT_STRATEGY`                                    | `per-line`         | `per-box` \| `per-line` \| `cross-line`                             |
+| `DEFAULT_STRATEGY`                                    | `per-box`          | `per-box` \| `per-line` \| `cross-line`                             |
 | `DEFAULT_ENGINE`                                      | `opencv`           | `opencv` \| `canvas-native`                                         |
-| `MODEL_DETECTION` / `MODEL_RECOGNITION` / `MODEL_DICT`| default v5         | Override model sources                                              |
+| `MODEL_DETECTION` / `MODEL_RECOGNITION` / `MODEL_DICT`| default v6 small   | Override model sources                                              |
 | `MAX_CONCURRENCY`                                     | `0` (auto)         | Auto = 1 on an accelerator, 4 on CPU                                |
 | `MAX_QUEUE_DEPTH`                                     | `100`              | Excess inferences get `429` + `Retry-After`                         |
 | `TASK_TTL_SECONDS`                                    | `600`              | Async task retention                                                |
-| `SOURCE_URL_ALLOWLIST`                                | —                  | Comma list of allowed https hosts                                   |
+| `SOURCE_URL_ALLOWLIST`                                | -                  | Comma list of allowed https hosts                                   |
 
 ## Notes and limits
 

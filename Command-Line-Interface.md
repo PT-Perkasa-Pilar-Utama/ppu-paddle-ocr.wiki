@@ -1,9 +1,9 @@
 # Command-Line Interface
 
 `ppu-paddle-ocr` ships a `bin`, so you can OCR an image without writing a single
-line of code. It exposes the **entire** library surface — single-image,
-batch, and streaming recognition, plus model-cache management — and runs with
-no install via `bunx` / `npx`.
+line of code. It exposes the **entire** library surface - single-image,
+batch, and streaming recognition, detection-only boxes, plus model-cache
+management - and runs via `bunx` / `npx`.
 
 ```bash
 bunx ppu-paddle-ocr recognize receipt.jpg
@@ -23,65 +23,77 @@ for a deployable HTTP service see [[Docker and REST API]].
 
 ## Install / how it resolves
 
-You usually don't install anything — `bunx`/`npx` fetch the package on demand:
+In a project that already has `ppu-paddle-ocr` and `onnxruntime-node`
+installed, `bunx`/`npx` resolve the local install directly:
 
 ```bash
-bunx ppu-paddle-ocr <command> …      # Bun
-npx  ppu-paddle-ocr <command> …      # npm
+bunx ppu-paddle-ocr <command> ...      # Bun
+npx  ppu-paddle-ocr <command> ...      # npm
 ```
 
-To pin a version (and dodge a stale runner cache — see [Troubleshooting](#troubleshooting)):
+For **zero-install** runs (no local package), `onnxruntime-node` is an optional
+peer dependency and is *not* pulled automatically - tell npx to fetch both:
+
+```bash
+npx -p onnxruntime-node -p ppu-paddle-ocr ppu-paddle-ocr recognize receipt.jpg
+```
+
+To pin a version (and dodge a stale runner cache - see [Troubleshooting](#troubleshooting)):
 
 ```bash
 bunx ppu-paddle-ocr@latest recognize receipt.jpg
-npx  ppu-paddle-ocr@5.7.1 recognize receipt.jpg
+npx  ppu-paddle-ocr@6 recognize receipt.jpg
 ```
 
 ### Global install
 
-Install globally to get a `ppu-paddle-ocr` command on your `PATH` — then run it
+Install globally to get a `ppu-paddle-ocr` command on your `PATH` - then run it
 from any directory, no `bunx`/`npx`:
 
 ```bash
-npm install -g ppu-paddle-ocr      # or: bun add -g ppu-paddle-ocr
+npm install -g ppu-paddle-ocr onnxruntime-node   # or: bun add -g ppu-paddle-ocr onnxruntime-node
 ppu-paddle-ocr recognize receipt.jpg
 ppu-paddle-ocr --version
 ```
 
 The install creates an executable shim (`$(npm prefix -g)/bin/ppu-paddle-ocr`,
-or `~/.bun/bin/ppu-paddle-ocr` for bun) and pulls `onnxruntime-node`
-automatically. Things to know:
+or `~/.bun/bin/ppu-paddle-ocr` for bun). Install `onnxruntime-node` alongside -
+it's an optional peer dependency (about 258MB of native binaries), so it is not
+pulled automatically. Things to know:
 
 - **bun**: make sure `~/.bun/bin` is on your `PATH` (npm's global bin usually
   already is). If you get `command not found`, add it:
   `export PATH="$HOME/.bun/bin:$PATH"`.
-- **Updates are manual** — a global install pins the version until you re-run
+- **Updates are manual** - a global install pins the version until you re-run
   `npm install -g ppu-paddle-ocr@latest`. (`bunx`/`npx` always fetch the latest,
-  but can serve a stale cache — see [Troubleshooting](#troubleshooting); a global
+  but can serve a stale cache - see [Troubleshooting](#troubleshooting); a global
   install avoids that, at the cost of owning upgrades yourself.)
-- It's still the Node/Bun build — a global install gives you a global *command*,
+- It's still the Node/Bun build - a global install gives you a global *command*,
   not a standalone binary, so Node or Bun must be installed.
 
 **Runtime requirements:**
 
-- **Node.js or Bun.** The CLI is the Node/Bun entry point — it is *not* for the
+- **Node.js or Bun.** The CLI is the Node/Bun entry point - it is *not* for the
   browser. It uses only cross-runtime APIs, so the published bin runs under
   plain `node` (via `npx`) and under Bun (via `bunx`).
-- **`onnxruntime-node`** is pulled automatically (it's an `optionalDependency`),
-  so a fresh `bunx`/`npx` run has everything it needs. On first use the CLI also
-  downloads the default PP-OCRv5 models into `~/.cache/ppu-paddle-ocr`.
+- **`onnxruntime-node`** is an optional *peer* dependency: install it alongside
+  the package, or use `npx -p onnxruntime-node -p ppu-paddle-ocr ...` for
+  zero-install runs. If it's missing, the CLI prints install instructions
+  instead of a stack trace. On first use the CLI also downloads the default
+  PP-OCRv6 models into `~/.cache/ppu-paddle-ocr`.
 
 ## Commands
 
 | Command            | What it does                                                      |
 | :----------------- | :---------------------------------------------------------------- |
-| `recognize <img>`  | OCR one image — a file path or `http(s)` URL                      |
-| `batch <glob…>`    | OCR many images (globs or a list); results index-aligned to input |
-| `stream <glob…>`   | OCR many images, printing each result as soon as it finishes      |
+| `recognize <img>`  | OCR one image - a file path or `http(s)` URL                      |
+| `detect <img>`     | Detect text boxes only, no recognition (JSON to stdout)           |
+| `batch <glob...>`  | OCR many images (globs or a list); results index-aligned to input |
+| `stream <glob...>` | OCR many images, printing each result as soon as it finishes      |
 | `download-models`  | Pre-warm the model cache (`~/.cache/ppu-paddle-ocr`)              |
 | `clear-cache`      | Delete the cached model files                                     |
 | `models`           | Print the active models, defaults, and execution providers        |
-| `help` · `version` | Show usage · the installed version (`-h` / `-v` work too)         |
+| `help` / `version` | Show usage / the installed version (`-h` / `-v` work too)         |
 
 ### recognize
 
@@ -94,7 +106,23 @@ ppu-paddle-ocr recognize scan.png --strategy per-box --flatten -o out.json --jso
 ```
 
 The image argument is a local path (absolute or relative) or an `http(s)` URL.
-`recognize` takes exactly one image — use `batch` for more.
+`recognize` takes exactly one image - use `batch` for more.
+
+### detect
+
+Run only the detection model and print the bounding boxes as JSON - no
+recognition. Useful for layout analysis or feeding crops into your own
+pipeline.
+
+```bash
+ppu-paddle-ocr detect receipt.jpg --pretty
+ppu-paddle-ocr detect receipt.jpg --save-crops ./regions
+```
+
+Output is an array of `{ x, y, width, height }` boxes in original image
+coordinates. `--save-crops <dir>` additionally writes each region as
+`crop_000.png`, `crop_001.png`, ... into the folder. The detection tuning
+flags below (`--max-side-length`, `--min-area`, ...) apply here too.
 
 ### batch
 
@@ -113,7 +141,7 @@ still appear in the output).
 ### stream
 
 Same inputs as `batch`, but prints each result the moment it completes
-(completion order, not input order) — useful for long runs where you want
+(completion order, not input order) - useful for long runs where you want
 output to flow.
 
 ```bash
@@ -127,13 +155,13 @@ Manage the on-disk model cache (`~/.cache/ppu-paddle-ocr`). Warm it ahead of
 time in CI or a Docker build so the first `recognize` pays no download latency:
 
 ```bash
-ppu-paddle-ocr download-models       # fetch default v5 models into the cache
+ppu-paddle-ocr download-models       # fetch the default v6 models into the cache
 ppu-paddle-ocr clear-cache           # remove them (e.g. after a model upgrade)
 ```
 
 ### models
 
-Print the configuration that *would* be used, as JSON — resolved model
+Print the configuration that *would* be used, as JSON - resolved model
 sources, strategy, engine, and execution providers. Honors the override flags,
 so you can preview a config without running OCR:
 
@@ -151,7 +179,7 @@ Every flag maps 1:1 onto a constructor (`PaddleOptions`) or per-call
 
 | Flag                            | Default     | Meaning                                            |
 | :------------------------------ | :---------- | :------------------------------------------------- |
-| `--strategy <s>`                | `per-line`  | `per-box` \| `per-line` \| `cross-line`            |
+| `--strategy <s>`                | `per-box`   | `per-box` \| `per-line` \| `cross-line`            |
 | `--cross-line-width-factor <n>` | `1.0`       | Bin-pack width multiplier (cross-line only)        |
 | `--engine <e>`                  | `opencv`    | `opencv` \| `canvas-native`                        |
 | `--image-height <n>`            | `48`        | Recognition input height, px                       |
@@ -164,12 +192,13 @@ See [[Receipt and Document OCR]] for choosing a strategy.
 
 | Flag                          | Maps to                        |
 | :---------------------------- | :----------------------------- |
-| `--model-detection <path\|url>`   | detection model               |
-| `--model-recognition <path\|url>` | recognition model             |
-| `--model-dict <path\|url>`        | character dictionary          |
+| `--model <preset>`            | catalogue preset, e.g. `v6-small` (default), `v6-tiny`, `v5-en-mobile`, `v5-thai-mobile` (list them with `models --json`) |
+| `--model-detection <path\|url>`   | detection model (overrides the preset's) |
+| `--model-recognition <path\|url>` | recognition model (overrides the preset's) |
+| `--model-dict <path\|url>`        | character dictionary (overrides the preset's) |
 
-Point these at language- or accuracy-specific files to switch models — see
-[[Multilingual Setup]] and [[Custom Models]].
+Pick a preset by name, or point the granular flags at language- or
+accuracy-specific files - see [[Multilingual Setup]] and [[Custom Models]].
 
 ### Detection tuning
 
@@ -182,7 +211,7 @@ Point these at language- or accuracy-specific files to switch models — see
 | `--mean <r,g,b>`           | `0.485,0.456,0.406`   |
 | `--std <r,g,b>`            | `0.229,0.224,0.225`   |
 
-Leave these alone unless you have a concrete detection problem (e.g. tiny text →
+Leave these alone unless you have a concrete detection problem (e.g. tiny text ->
 raise `--max-side-length` to `960`/`1280`).
 
 ### Session / batch / output
@@ -197,13 +226,14 @@ raise `--max-side-length` to `960`/`1280`).
 | `-q, --quiet`                 | all               | Suppress progress/logs on stderr                   |
 | `--verbose`                   | all               | Log each processing step to stderr                 |
 | `--debug` / `--debug-folder <dir>` | all          | Dump intermediate frames to disk (`out` by default)|
+| `--save-crops <dir>`          | detect only       | Save each detected region as `crop_NNN.png`        |
 
 ## Output and exit codes
 
 The CLI keeps streams clean so it composes in pipelines:
 
-- **stdout** — recognized text (or JSON). Safe to redirect / pipe.
-- **stderr** — progress, model-download `%`, and logs. Silence with `-q`.
+- **stdout** - recognized text (or JSON). Safe to redirect / pipe.
+- **stderr** - progress, model-download `%`, and logs. Silence with `-q`.
 
 ```bash
 # pipe just the text onward; logs stay on the terminal
@@ -215,11 +245,11 @@ ppu-paddle-ocr recognize receipt.jpg --json -q | jq -r '.confidence'
 
 | Exit code | Meaning                                                  |
 | :-------- | :------------------------------------------------------- |
-| `0`       | Success (including "no text detected" — empty output)    |
-| `1`       | Runtime error (bad image, fetch failure, ≥1 batch item failed) |
+| `0`       | Success (including "no text detected" - empty output)    |
+| `1`       | Runtime error (bad image, fetch failure, >=1 batch item failed) |
 | `2`       | Usage error (unknown command/flag, wrong arg count, bad flag value) |
 
-An image with no detected text is **success** with empty text — branch on the
+An image with no detected text is **success** with empty text - branch on the
 output, don't treat it as an error.
 
 ### JSON shapes
@@ -246,12 +276,12 @@ output, don't treat it as an error.
 }
 ```
 
-`batch --json` — an array, one entry per input image, index-aligned:
+`batch --json` - an array, one entry per input image, index-aligned:
 
 ```jsonc
 [
-  { "file": "a.png", "status": "fulfilled", "result": { "text": "…", "lines": [ … ], "confidence": 0.97 } },
-  { "file": "b.png", "status": "rejected",  "error": "…" }
+  { "file": "a.png", "status": "fulfilled", "result": { "text": "...", "lines": [ ... ], "confidence": 0.97 } },
+  { "file": "b.png", "status": "rejected",  "error": "..." }
 ]
 ```
 
@@ -272,19 +302,24 @@ ppu-paddle-ocr batch "invoices/*.{jpg,png}" --json -o invoices.json
 ppu-paddle-ocr batch "pages/*.png" --strategy cross-line --concurrency auto
 ```
 
-**Non-English (e.g. Thai) — override all three model sources:**
+**A language-specific v5 model (e.g. Thai) - one preset flag:**
 
 ```bash
-BASE=https://media.githubusercontent.com/media/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main
-DICT=https://raw.githubusercontent.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main
-ppu-paddle-ocr recognize thai.jpg \
-  --model-detection   "$BASE/detection/PP-OCRv5_mobile_det_infer.onnx" \
-  --model-recognition "$BASE/recognition/multi/thai/v5/th_PP-OCRv5_mobile_rec_infer.onnx" \
-  --model-dict        "$DICT/recognition/multi/thai/v5/ppocrv5_th_dict.txt"
+ppu-paddle-ocr recognize thai.jpg --model v5-thai-mobile
 ```
 
-See [[Multilingual Setup]] for the full language list, and [[Custom Models]]
-for server-grade and INT8 variants (also selectable via `--model-*`).
+(The default v6 models already cover 50+ languages; per-language presets are
+for when a specialist script needs the dedicated model.) See
+[[Multilingual Setup]] for the language list, and [[Custom Models]] for
+server-grade and INT8 variants (also selectable via `--model` / `--model-*`).
+
+**Detection boxes for a whole folder, one JSON per image:**
+
+```bash
+for f in scans/*.png; do
+  ppu-paddle-ocr detect "$f" -q -o "boxes/$(basename "$f" .png).json"
+done
+```
 
 **GPU (CUDA build of onnxruntime):**
 
@@ -300,23 +335,27 @@ ppu-paddle-ocr download-models
 
 ## Troubleshooting
 
-**`ERR_MODULE_NOT_FOUND: onnxruntime-node`** — almost always a *stale `bunx`/`npx`
-cache* that was populated before `onnxruntime-node` became an auto-installed
-optional dependency. Refresh it:
+**`onnxruntime-node` missing / backend not found** - since v6.0.1,
+`onnxruntime-node` is an optional *peer* dependency and is not installed
+automatically (it keeps the base install ~45MB instead of ~317MB). Install it
+alongside the package, or make the runner fetch both:
 
 ```bash
-bun pm cache rm        # clears Bun's install cache + cached bunx packages
-# or pin a version, which uses a fresh cache key:
-bunx ppu-paddle-ocr@latest recognize receipt.jpg
+npm install ppu-paddle-ocr onnxruntime-node
+# zero-install:
+npx -p onnxruntime-node -p ppu-paddle-ocr ppu-paddle-ocr recognize receipt.jpg
 ```
 
-**`No such file: …`** — the path is relative to your *current directory*. Pass a
+The CLI detects the missing backend and prints these instructions rather than
+a module-resolution stack trace.
+
+**`No such file: ...`** - the path is relative to your *current directory*. Pass a
 correct path, or an `http(s)` URL.
 
-**First run is slow / hangs offline** — it's downloading models. Pre-warm with
+**First run is slow / hangs offline** - it's downloading models. Pre-warm with
 `download-models` (see [[Troubleshooting]] for proxy/offline and the cache path
 per OS).
 
-For everything else — slow inference, garbled output, empty results — see the
+For everything else - slow inference, garbled output, empty results - see the
 shared [[Troubleshooting]] guide; the CLI shares the SDK's engine and behaves
 identically.

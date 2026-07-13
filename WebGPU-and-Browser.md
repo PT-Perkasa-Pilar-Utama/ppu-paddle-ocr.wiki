@@ -1,6 +1,6 @@
 # WebGPU and Browser
 
-The web entry point is `ppu-paddle-ocr/web`. It uses browser-native canvas (`HTMLCanvasElement` / `OffscreenCanvas`) and `fetch` for model loading, and **does not bundle OpenCV.js** — image processing runs on `canvas-native`.
+The web entry point is `ppu-paddle-ocr/web`. Install `onnxruntime-web` alongside the package (`npm install ppu-paddle-ocr onnxruntime-web` - it's an optional peer dependency). It uses browser-native canvas (`HTMLCanvasElement` / `OffscreenCanvas`) and `fetch` for model loading, and **does not bundle OpenCV.js** - image processing runs on `canvas-native`.
 
 ## Bundler setup (Vite / Webpack / Next.js)
 
@@ -34,7 +34,7 @@ A complete ESM-via-CDN example is live at <https://pt-perkasa-pilar-utama.github
 
 ## WebGPU acceleration
 
-On WebGPU-capable browsers (Chrome/Edge on Windows/Linux/macOS, Firefox Nightly), inference automatically runs on the GPU — typically **2–5× faster** than WASM with no code changes. The library silently falls back to WASM if WebGPU initialization fails.
+On WebGPU-capable browsers (Chrome/Edge on Windows/Linux/macOS, Firefox Nightly), inference automatically runs on the GPU - typically **2-5x faster** than WASM with no code changes. The library silently falls back to WASM if WebGPU initialization fails.
 
 ```ts
 import { isWebGpuAvailable, getDefaultWebExecutionProviders }
@@ -56,7 +56,7 @@ const service = new PaddleOcrService({
 });
 ```
 
-The WASM binaries are required even when WebGPU is the primary provider — they handle graph optimization and act as the fallback path. If you self-host the WASM artifacts, set `ort.env.wasm.wasmPaths` **before** calling `initialize()`.
+The WASM binaries are required even when WebGPU is the primary provider - they handle graph optimization and act as the fallback path. If you self-host the WASM artifacts, set `ort.env.wasm.wasmPaths` **before** calling `initialize()`.
 
 ## Browser extensions
 

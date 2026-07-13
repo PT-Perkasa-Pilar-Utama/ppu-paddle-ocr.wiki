@@ -8,15 +8,15 @@ The library is tuned for receipts, invoices, ID cards, and scanned documents. Th
 import { PaddleOcrService } from "ppu-paddle-ocr";
 
 const service = new PaddleOcrService({
-  recognition: { strategy: "per-line" },  // default — best accuracy/speed
-  processing:  { engine: "opencv" },      // default — sharper detection boxes
+  recognition: { strategy: "per-box" },  // default - highest accuracy
+  processing:  { engine: "opencv" },     // default - sharper detection boxes
 });
 
 await service.initialize();
 const { text, lines } = await service.recognize("./receipt.jpg");
 ```
 
-`per-line` + `opencv` measured **99.22% accuracy** on the bundled receipt benchmark.
+The defaults measured **99.22% accuracy** on the bundled receipt benchmark.
 
 ## Preprocess noisy scans
 
@@ -42,9 +42,9 @@ For browser extensions or environments where OpenCV.js can't load, swap `ImagePr
 
 | Strategy     | When to use                                                                   |
 | :----------- | :---------------------------------------------------------------------------- |
-| `per-box`    | When line grouping is wrong and you want each detected region scored independently. |
-| `per-line`   | **Default.** Best accuracy/speed mix for receipts and forms.                  |
-| `cross-line` | High-throughput pipelines where you'll accept ~1–3% accuracy drop for fewer inferences. |
+| `per-box`    | **Default.** Highest accuracy - each detected region recognized in isolation. |
+| `per-line`   | Faster - same-line boxes are merged into one inference. Good accuracy/speed mix. |
+| `cross-line` | High-throughput pipelines where you'll accept a small accuracy drop for the fewest inferences. |
 
 Override at call time without re-initializing:
 
@@ -57,15 +57,32 @@ await service.recognize(image, { strategy: "cross-line" });
 ```ts
 const { lines } = await service.recognize(receipt);
 
-for (const line of lines) {
-  console.log(line.text, line.boxes.length);
-  for (const box of line.boxes) {
-    console.log(box.text, box.score, box.box);
+for (const line of lines) {           // line: RecognitionResult[]
+  for (const item of line) {
+    console.log(item.text, item.confidence, item.box);
+    // item.box = { x, y, width, height } in original image pixels
   }
 }
 ```
 
-`box.box` gives the quadrilateral corners — useful for highlighting fields on top of the original image.
+The boxes are axis-aligned rectangles in original image coordinates - useful for highlighting fields on top of the original image.
+
+## Detection only: boxes and crops
+
+When you want the regions but not the text - highlighting, layout analysis, cropping fields for a downstream model - `detect()` runs just the detection stage:
+
+```ts
+// Bounding boxes only (fast: skips all recognition inferences)
+const { boxes } = await service.detect(receipt);
+
+// PNG crops of each region, index-aligned with boxes
+const { crops } = await service.detect(receipt, { crop: true });
+
+// Or write them to a folder (Node/Bun only)
+await service.detect(receipt, { saveCropsTo: "./fields" });
+```
+
+Detection tuning fields (`minimumAreaThreshold`, `maxSideLength`, paddings) can be passed per call in the same options object - handy for experimenting without rebuilding the service.
 
 ## Tuning detection padding
 

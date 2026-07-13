@@ -13,7 +13,7 @@
 ### Reference
 
 - [README](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/blob/main/README.md)
-- [Migration v4 → v5](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/blob/main/docs/MIGRATION-V4-V5.md)
+- [Migration v4 -> v5](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/blob/main/docs/MIGRATION-V4-V5.md)
 - [Models](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models)
 
 ### Community

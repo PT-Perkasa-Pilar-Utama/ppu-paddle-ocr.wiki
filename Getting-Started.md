@@ -4,23 +4,23 @@ This guide walks you from `install` to your first recognized line of text. For t
 
 ## 1. Install
 
+Install the package together with the ONNX Runtime backend for your target. The runtimes are **optional peer dependencies**, so a plain `npm install ppu-paddle-ocr` stays small and you pick only the backend you need:
+
 ```bash
-# bun
-bun add ppu-paddle-ocr
+# Node.js / Bun / Deno
+npm install ppu-paddle-ocr onnxruntime-node
+bun add ppu-paddle-ocr onnxruntime-node
 
-# npm
-npm install ppu-paddle-ocr
+# Browser (import "ppu-paddle-ocr/web")
+npm install ppu-paddle-ocr onnxruntime-web
 
-# pnpm
-pnpm add ppu-paddle-ocr
-
-# yarn
-yarn add ppu-paddle-ocr
+# React Native (import "ppu-paddle-ocr/mobile")
+npm install ppu-paddle-ocr onnxruntime-react-native @shopify/react-native-skia
 ```
 
-The Node/Bun entry point (`ppu-paddle-ocr`) ships with the default PP-OCRv5 mobile models for English. The first call to `initialize()` downloads them into `~/.cache/ppu-paddle-ocr` (see [[Troubleshooting]] for offline/CI setups).
+The default models are **PP-OCRv6 small**: one unified detection + recognition pair covering **50+ languages**. On Node/Bun the first call to `initialize()` downloads them into `~/.cache/ppu-paddle-ocr` (see [[Troubleshooting]] for offline/CI setups).
 
-If you target the browser instead, see [[WebGPU and Browser]].
+If you target the browser, see [[WebGPU and Browser]].
 
 ## 2. Recognize text
 
@@ -36,39 +36,64 @@ console.log(result.text);
 await service.destroy();
 ```
 
-`recognize()` accepts a file path, a `Buffer`/`ArrayBuffer`, a URL string, or a canvas object — whichever your runtime gives you.
+`recognize()` accepts an `ArrayBuffer`, a canvas object, an absolute file path, or an `http(s)` URL - whichever your runtime gives you. (Relative path strings are rejected; resolve them or read the file into a buffer first.)
 
 ## 3. Lifecycle
 
 The service has three required phases:
 
-1. **`new PaddleOcrService(options?)`** — cheap, just stores configuration.
-2. **`await service.initialize()`** — loads models, warms the ONNX session, runs a dummy inference for graph optimization. Slow (hundreds of ms to a few seconds depending on cache state).
-3. **`await service.destroy()`** — releases ONNX sessions and OpenCV/canvas resources.
+1. **`new PaddleOcrService(options?)`** - cheap, just stores configuration.
+2. **`await service.initialize()`** - loads models and builds the ONNX sessions. Slow (hundreds of ms to a few seconds depending on cache state).
+3. **`await service.destroy()`** - releases the ONNX sessions.
 
-**Reuse the service.** Don't construct a new `PaddleOcrService` per request — `initialize()` is the expensive step. For servers, create one service at boot and call `recognize()` concurrently.
+**Reuse the service.** Don't construct a new `PaddleOcrService` per request - `initialize()` is the expensive step. For servers, create one service at boot and call `recognize()` concurrently.
 
 ## 4. Output shape
 
 ```ts
-const result = await service.recognize(image);
-
 // Grouped by detected text line (default)
-result.lines;       // Array<{ text: string; boxes: Array<{ text, score, box }> }>
-result.text;        // Joined text with line breaks
+const result = await service.recognize(image);
+result.text;        // full text, lines joined with "\n"
+result.lines;       // RecognitionResult[][] - one array per visual line, sorted left-to-right
+result.confidence;  // mean confidence across all items, 0..1
 
-// Flat per-box, when called with { flatten: true }
+// Flat list in reading order, when called with { flatten: true }
 const flat = await service.recognize(image, { flatten: true });
-flat.boxes;         // Array<{ text, score, box }>
+flat.results;       // RecognitionResult[]
 ```
 
-The `box` is `[[x1,y1],[x2,y2],[x3,y3],[x4,y4]]` — the four corners of the detected quadrilateral, in image-pixel coordinates.
+Each `RecognitionResult` is:
 
-## 5. Next steps
+```ts
+{
+  text: string;
+  confidence: number;                                    // 0..1
+  box: { x: number; y: number; width: number; height: number };  // original image px
+}
+```
 
-- Skip the code — OCR from the terminal → [[Command-Line Interface]]
-- Run OCR as a REST API / Docker container → [[Docker and REST API]]
-- Add preprocessing for noisy scans → [[Receipt and Document OCR]]
-- Switch to a non-English language → [[Multilingual Setup]]
-- Run in a browser → [[WebGPU and Browser]]
-- Try server-grade or INT8 models → [[Custom Models]]
+## 5. Detection only
+
+If you only need to know **where** the text is - layout analysis, region cropping, feeding your own recognizer - skip recognition entirely with `detect()`:
+
+```ts
+const { boxes } = await service.detect(image);
+// boxes: { x, y, width, height }[] in original image coordinates
+
+// PNG crops of each region, index-aligned with boxes
+const { crops } = await service.detect(image, { crop: true });
+
+// Or write them to a folder as crop_000.png, crop_001.png, ... (Node/Bun only)
+await service.detect(image, { saveCropsTo: "./regions" });
+```
+
+Per-call detection tuning (`maxSideLength`, `minimumAreaThreshold`, paddings) is accepted in the same options object.
+
+## 6. Next steps
+
+- Skip the code - OCR from the terminal -> [[Command-Line Interface]]
+- Run OCR as a REST API / Docker container -> [[Docker and REST API]]
+- Add preprocessing for noisy scans -> [[Receipt and Document OCR]]
+- Work with non-English or per-language models -> [[Multilingual Setup]]
+- Run in a browser -> [[WebGPU and Browser]]
+- Try server-grade or INT8 models -> [[Custom Models]]

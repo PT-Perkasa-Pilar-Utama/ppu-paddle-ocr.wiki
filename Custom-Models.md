@@ -1,10 +1,26 @@
 # Custom Models
 
-The default mobile models cover most cases. Reach for custom models when you need higher accuracy, faster inference on specific hardware, or recognition of domain-specific glyphs.
+The default models (PP-OCRv6 small) cover most cases. Reach for other models when you need higher accuracy, faster inference on specific hardware, or recognition of domain-specific glyphs.
+
+## Presets: the catalogue
+
+Every pre-converted bundle is a named export - pass it as `model` and skip URL bookkeeping:
+
+```ts
+import { PaddleOcrService, V6_TINY_MODEL, V5_EN_SERVER_MODEL } from "ppu-paddle-ocr";
+
+// smaller/faster v6 variant
+const fast = new PaddleOcrService({ model: V6_TINY_MODEL });
+
+// server-grade v5 English for maximum accuracy
+const accurate = new PaddleOcrService({ model: V5_EN_SERVER_MODEL });
+```
+
+The catalogue spans `V6_SMALL_MODEL` (default) / `V6_MEDIUM_MODEL` / `V6_TINY_MODEL`, the v5 mobile/server/INT8 English variants, per-language v5 models (see [[Multilingual Setup]]), and v3/v4 legacy bundles. List them from the CLI with `ppu-paddle-ocr models --json`.
 
 ## Server-grade models
 
-PP-OCRv5 ships in **mobile** and **server** variants. Server models are several × larger but noticeably more accurate on small text and unusual fonts.
+PP-OCRv5 ships in **mobile** and **server** variants. Server models are several times larger but noticeably more accurate on small text and unusual fonts.
 
 ```ts
 const MODEL_BASE =
@@ -21,16 +37,16 @@ const service = new PaddleOcrService({
 });
 ```
 
-You can mix-and-match — e.g., mobile detection + server recognition if detection is fine but recognition needs the upgrade.
+You can mix-and-match - e.g., mobile detection + server recognition if detection is fine but recognition needs the upgrade.
 
 ## INT8 quantization
 
-Dynamically quantizing the recognition model's transformer MatMul ops to INT8 yields **20–50% speedup** on:
+Dynamically quantizing the recognition model's transformer MatMul ops to INT8 yields **20-50% speedup** on:
 
 - x86-64 CPUs with VNNI (most Intel from Ice Lake, AMD Zen 4+)
 - WebAssembly (browsers, Cloudflare Workers, etc.)
 
-Measured accuracy on the bundled benchmark: **99.22% → 99.22%** (no loss).
+Measured accuracy on the bundled benchmark: **99.22% -> 99.22%** (no loss).
 
 **Apple Silicon (M-series) is the exception.** The FP32 NEON/Accelerate kernels outperform the INT8 MLAS path. Stick with FP32 on macOS ARM64.
 
@@ -84,4 +100,4 @@ Useful for multi-tenant servers where each tenant has their own fine-tuned recog
 
 - **Tables**: text inside cells is detected, but row/column structure is not preserved. Use a layout model (PP-DocLayoutV2/V3 in the models repo) if you need it.
 - **Math formulas**: not supported by the standard recognition models.
-- **Hand-writing**: PP-OCRv5 is trained primarily on printed text; cursive and rough handwriting will score poorly.
+- **Hand-writing**: PP-OCR models are trained primarily on printed text; cursive and rough handwriting will score poorly.
