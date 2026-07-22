@@ -179,10 +179,11 @@ Every flag maps 1:1 onto a constructor (`PaddleOptions`) or per-call
 
 | Flag                            | Default     | Meaning                                            |
 | :------------------------------ | :---------- | :------------------------------------------------- |
-| `--strategy <s>`                | `per-box`   | `per-box` \| `per-line` \| `cross-line`            |
+| `--strategy <s>`                | `per-line`  | `per-box` \| `per-line` \| `cross-line`            |
 | `--cross-line-width-factor <n>` | `1.0`       | Bin-pack width multiplier (cross-line only)        |
 | `--engine <e>`                  | `opencv`    | `opencv` \| `canvas-native`                        |
 | `--image-height <n>`            | `48`        | Recognition input height, px                       |
+| `--min-confidence <n>`          | `0.5`       | Drop items below this confidence; `0` disables     |
 | `--flatten`                     | off         | Flat results in reading order, not grouped lines   |
 | `--no-cache`                    | off         | Bypass the in-memory result cache                  |
 
@@ -192,7 +193,7 @@ See [[Receipt and Document OCR]] for choosing a strategy.
 
 | Flag                          | Maps to                        |
 | :---------------------------- | :----------------------------- |
-| `--model <preset>`            | catalogue preset, e.g. `v6-small` (default), `v6-tiny`, `v5-en-mobile`, `v5-thai-mobile` (list them with `models --json`) |
+| `--model <preset>`            | catalogue preset, e.g. `v6-tiny` (default), `v6-small`, `v5-en-mobile`, `v5-thai-mobile` (list them with `models --json`) |
 | `--model-detection <path\|url>`   | detection model (overrides the preset's) |
 | `--model-recognition <path\|url>` | recognition model (overrides the preset's) |
 | `--model-dict <path\|url>`        | character dictionary (overrides the preset's) |
@@ -204,15 +205,15 @@ accuracy-specific files - see [[Multilingual Setup]] and [[Custom Models]].
 
 | Flag                       | Default               |
 | :------------------------- | :-------------------- |
-| `--max-side-length <n>`    | `640`                 |
+| `--max-side-length <n\|auto>` | `auto`             |
 | `--padding-vertical <n>`   | `0.4`                 |
 | `--padding-horizontal <n>` | `0.6`                 |
-| `--min-area <n>`           | `50`                  |
+| `--min-area <n>`           | `20`                  |
 | `--mean <r,g,b>`           | `0.485,0.456,0.406`   |
 | `--std <r,g,b>`            | `0.229,0.224,0.225`   |
 
 Leave these alone unless you have a concrete detection problem (e.g. tiny text ->
-raise `--max-side-length` to `960`/`1280`).
+the default `auto` already scales the cap with the input; pin a higher fixed value if small text still drops).
 
 ### Session / batch / output
 

@@ -101,7 +101,7 @@ Every JSON response carries the request id (also in the `X-Request-Id` header):
 {
   "status": "success",
   "version": "0.2.0",
-  "metadata": { "id": "<request-id>", "speed": 0.27, "confidence": 0.95, "engine": "opencv", "strategy": "per-box" },
+  "metadata": { "id": "<request-id>", "speed": 0.27, "confidence": 0.95, "engine": "opencv", "strategy": "per-line" },
   "data": { "text": "...", "lines": [ ... ], "confidence": 0.95 }
 }
 // error
@@ -128,9 +128,11 @@ Set via `-e` (Docker) or `.env`. Full annotated list in `apps/serve/.env.example
 | `MAX_UPLOAD_BYTES`                                    | `10485760`         | Per-image cap (10 MiB)                                              |
 | `MAX_BATCH_IMAGES`                                    | `32`               |                                                                     |
 | `EXECUTION_PROVIDERS`                                 | `cpu`              | Comma list, e.g. `cuda,cpu`                                         |
-| `DEFAULT_STRATEGY`                                    | `per-box`          | `per-box` \| `per-line` \| `cross-line`                             |
+| `DEFAULT_STRATEGY`                                    | `per-line`          | `per-box` \| `per-line` \| `cross-line`                             |
 | `DEFAULT_ENGINE`                                      | `opencv`           | `opencv` \| `canvas-native`                                         |
-| `MODEL_DETECTION` / `MODEL_RECOGNITION` / `MODEL_DICT`| default v6 small   | Override model sources                                              |
+| `MIN_CONFIDENCE`                                      | `0.5` (library)    | Drop recognized items below this confidence; `0` disables           |
+| `MAX_SIDE_LENGTH`                                     | `auto` (library)   | Detection size cap in px, or `auto` (scales with the input)         |
+| `MODEL_DETECTION` / `MODEL_RECOGNITION` / `MODEL_DICT`| default v6 tiny    | Override model sources                                              |
 | `MAX_CONCURRENCY`                                     | `0` (auto)         | Auto = 1 on an accelerator, 4 on CPU                                |
 | `MAX_QUEUE_DEPTH`                                     | `100`              | Excess inferences get `429` + `Retry-After`                         |
 | `TASK_TTL_SECONDS`                                    | `600`              | Async task retention                                                |

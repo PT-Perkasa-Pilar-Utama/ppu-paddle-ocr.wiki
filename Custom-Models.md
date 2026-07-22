@@ -1,6 +1,6 @@
 # Custom Models
 
-The default models (PP-OCRv6 small) cover most cases. Reach for other models when you need higher accuracy, faster inference on specific hardware, or recognition of domain-specific glyphs.
+The default models (PP-OCRv6 tiny) cover most cases; the small/medium tiers add the full 50+ language dictionary. Reach for other models when you need higher accuracy, faster inference on specific hardware, or recognition of domain-specific glyphs.
 
 ## Presets: the catalogue
 
@@ -16,7 +16,7 @@ const fast = new PaddleOcrService({ model: V6_TINY_MODEL });
 const accurate = new PaddleOcrService({ model: V5_EN_SERVER_MODEL });
 ```
 
-The catalogue spans `V6_SMALL_MODEL` (default) / `V6_MEDIUM_MODEL` / `V6_TINY_MODEL`, the v5 mobile/server/INT8 English variants, per-language v5 models (see [[Multilingual Setup]]), and v3/v4 legacy bundles. List them from the CLI with `ppu-paddle-ocr models --json`.
+The catalogue spans `V6_TINY_MODEL` (default) / `V6_SMALL_MODEL` / `V6_MEDIUM_MODEL`, the v5 mobile/server/INT8 English variants, per-language v5 models (see [[Multilingual Setup]]), and v3/v4 legacy bundles. List them from the CLI with `ppu-paddle-ocr models --json`.
 
 ## Server-grade models
 

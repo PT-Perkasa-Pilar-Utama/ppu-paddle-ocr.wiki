@@ -1,6 +1,6 @@
 # Multilingual Setup
 
-Since v6, the default models are **already multilingual**: PP-OCRv6 small is one unified detection + recognition pair covering **50+ languages** across Latin, Cyrillic, Arabic, Indic, CJK, and Thai scripts. For most non-English workloads you don't need to configure anything - just `recognize()`.
+Since v6, the default models are **already multilingual**: the PP-OCRv6 family is multilingual. The tiny default covers the major scripts with a ~6.9k-character dictionary; `V6_SMALL_MODEL` carries the full **50+ language** dictionary across Latin, Cyrillic, Arabic, Indic, CJK, and Thai scripts. For most non-English workloads you don't need to configure anything - just `recognize()`.
 
 Reach for a **per-language PP-OCRv5 model** when a specialist script needs the dedicated recognizer (or you want to compare accuracy on a specific language). The detection model is script-agnostic; only the recognition model and dictionary change.
 

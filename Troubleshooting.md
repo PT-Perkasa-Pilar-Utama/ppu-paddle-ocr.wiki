@@ -93,7 +93,7 @@ If you're done with the service entirely (e.g., a one-shot script), call `await 
 
 ## Empty result on a clearly readable image
 
-1. **Resolution too low.** Detection's `maxSideLength` defaults to 640 - text smaller than ~12px after that downscale won't be detected. For tiny text, increase `maxSideLength` to 960 or 1280.
+1. **Resolution too low.** Detection's `maxSideLength` defaults to `"auto"` (scales the cap with the input, at least 960). Text smaller than ~10px after downscale won't be detected; pin a higher fixed value for very small text on mid-size images.
 2. **Contrast too low.** Run a `.grayscale().blur()` preprocessing pass (see [[Receipt and Document OCR]]).
 3. **Unsupported script.** The default v6 models cover 50+ languages, but a specialist script may still do better with its dedicated per-language model. See [[Multilingual Setup]].
 4. **Detection finds regions but recognition returns nothing?** Run `service.detect(image)` (or `ppu-paddle-ocr detect img.jpg`) to see the boxes - if boxes exist, the problem is on the recognition side (script/model); if not, it's detection tuning.

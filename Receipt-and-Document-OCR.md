@@ -8,7 +8,7 @@ The library is tuned for receipts, invoices, ID cards, and scanned documents. Th
 import { PaddleOcrService } from "ppu-paddle-ocr";
 
 const service = new PaddleOcrService({
-  recognition: { strategy: "per-box" },  // default - highest accuracy
+  recognition: { strategy: "per-line" },  // default - line context, fewer inferences
   processing:  { engine: "opencv" },     // default - sharper detection boxes
 });
 
@@ -42,8 +42,8 @@ For browser extensions or environments where OpenCV.js can't load, swap `ImagePr
 
 | Strategy     | When to use                                                                   |
 | :----------- | :---------------------------------------------------------------------------- |
-| `per-box`    | **Default.** Highest accuracy - each detected region recognized in isolation. |
-| `per-line`   | Faster - same-line boxes are merged into one inference. Good accuracy/speed mix. |
+| `per-box`    | Each detected region recognized in isolation - for scattered, line-less text. |
+| `per-line`   | **Default.** Faster - same-line boxes are merged into one inference. Good accuracy/speed mix. |
 | `cross-line` | High-throughput pipelines where you'll accept a small accuracy drop for the fewest inferences. |
 
 Override at call time without re-initializing:
