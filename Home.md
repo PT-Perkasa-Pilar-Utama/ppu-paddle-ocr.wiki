@@ -14,7 +14,7 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 | OCR receipts, invoices, or scanned documents          | [[Receipt and Document OCR]]                                      |
 | Get text bounding boxes or crops without recognition  | [[Receipt and Document OCR]] (detection only)                     |
 | Recognize non-English text (Thai, Arabic, Cyrillic)   | [[Multilingual Setup]]                                            |
-| Run OCR in a browser or browser extension             | [[WebGPU and Browser]]                                            |
+| Run OCR in a browser, a web worker, or an extension   | [[WebGPU and Browser]]                                            |
 | Use server-grade, INT8, or your own trained models    | [[Custom Models]]                                                 |
 | Diagnose slow inference, garbled output, or crashes   | [[Troubleshooting]]                                               |
 

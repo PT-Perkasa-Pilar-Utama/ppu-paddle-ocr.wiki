@@ -37,9 +37,30 @@ For Docker / CI, run that in the image build step. The cache directory:
 | Linux   | `~/.cache/ppu-paddle-ocr`                   |
 | Windows | `C:\Users\<username>\.cache\ppu-paddle-ocr` |
 
+## Web Worker: "document is not defined" / "HTMLCanvasElement is not defined"
+
+A worker scope exposes neither global. Older versions of this package called
+`document.createElement("canvas")` and tested `image instanceof HTMLCanvasElement`,
+so both threw on the first `recognize()` inside a worker.
+
+Update the package and delete any shim like this one:
+
+```ts
+// no longer needed - remove it
+self.HTMLCanvasElement ??= class HTMLCanvasElement {};
+self.document ??= { createElement: () => new OffscreenCanvas(300, 150) };
+```
+
+Canvas allocation now goes through `OffscreenCanvas`. See [[WebGPU and Browser]]
+for the worker setup.
+
 ## Browser: "Failed to load WASM" / missing `.wasm` files
 
-ONNX Runtime needs its WASM artifacts at a URL it can `fetch`. Most bundlers handle this, but some (Next.js App Router, strict CSP setups) don't.
+ONNX Runtime needs its WASM artifacts at a URL it can `fetch`. When you leave
+`ort.env.wasm.wasmPaths` unset, the web build falls back to the jsDelivr copy of
+the `onnxruntime-web` version you loaded. That covers most bundlers, but some
+(Next.js App Router, strict CSP setups, air-gapped deploys) need the files
+served from your own origin.
 
 ```ts
 import * as ort from "onnxruntime-web";
