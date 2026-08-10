@@ -31,3 +31,11 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 ## Reporting issues
 
 File bugs and feature requests at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/issues>. Include the runtime (Node/Bun/Deno/browser/React Native + version), the OS, and a minimal reproduction if possible.
+
+## Recent highlights (unreleased on main)
+
+- Batched recognition inference: ~35% faster at equal-or-better accuracy (default on, `recognition.recBatchSize`)
+- `recognition.rotateVerticalCrops` reads vertical text lines with no orientation model; opt-in `spaceRecovery` for dropped word gaps
+- `recognition.maxCropSourceSideLength` fixes multi-second stalls on full-resolution scans
+- Standalone CLI binaries (full and slim) attached to every release, signed and provenance-attested
+- Rotated or warped pages: compose with [ppu-doc-correction](https://github.com/PT-Perkasa-Pilar-Utama/ppu-doc-correction)

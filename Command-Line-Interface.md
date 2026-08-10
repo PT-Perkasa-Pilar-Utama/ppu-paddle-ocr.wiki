@@ -360,3 +360,18 @@ per OS).
 For everything else - slow inference, garbled output, empty results - see the
 shared [[Troubleshooting]] guide; the CLI shares the SDK's engine and behaves
 identically.
+
+## Standalone binaries (v6.4+)
+
+Every release attaches self-contained executables (no Node/Bun needed) for Linux x64/arm64, macOS Apple Silicon, and Windows x64, as `.tar.gz`/`.zip` archives (~50 MB), each with a `-slim` variant (no OpenCV engine, canvas-native only). Verify with `cosign verify-blob --bundle` or `gh attestation verify`. See the README's Standalone Binaries section for download and Gatekeeper/SmartScreen notes.
+
+## New recognition flags (v6.4+)
+
+| Flag | Default | Purpose |
+| :--- | :--- | :--- |
+| `--rec-batch-size <n>` | `6` | Crops per batched recognition inference (~35% faster); `1` = sequential |
+| `--no-rotate-vertical-crops` | rotate on | Keep tall (vertical-text) crops unrotated |
+| `--space-recovery` | off | Recover word spaces the CTC decode drops (Latin text) |
+| `--max-crop-source-side-length <n>` | `2000` | Cap the recognition crop source on oversized scans |
+| `--main-thread-yield-ms <n>` | `0` | Browser main-thread responsiveness pause (web-oriented) |
+

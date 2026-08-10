@@ -109,3 +109,7 @@ In the browser, model files are fetched on every page load and rely on the HTTP 
 - **IndexedDB**: download the models once, store as `ArrayBuffer`, and pass the buffers to `PaddleOcrService` via `model.detection` / `model.recognition` / `model.charactersDictionary`.
 
 Both approaches are compatible with `ppu-paddle-ocr/web` since all three model fields accept `ArrayBuffer`.
+
+## Main-thread usage without a worker (v6.4+)
+
+If you call `recognize()` on the page's main thread, the web entry now pauses ~10 ms before each recognition inference (`recognition.mainThreadYieldMs`, `0` disables) so the tab keeps painting instead of freezing. A Web Worker is still the recommended setup. With batched recognition (`recBatchSize`, default 6) the pause fires once per batch.
