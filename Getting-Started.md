@@ -18,7 +18,7 @@ npm install ppu-paddle-ocr onnxruntime-web
 npm install ppu-paddle-ocr onnxruntime-react-native @shopify/react-native-skia
 ```
 
-The default models are **PP-OCRv6 tiny**: a fast multilingual detection + recognition pair (~6 MB). The small/medium tiers carry the full **50+ language** dictionary. On Node/Bun the first call to `initialize()` downloads them into `~/.cache/ppu-paddle-ocr` (see [[Troubleshooting]] for offline/CI setups).
+The default models are **PP-OCRv6 tiny**: a fast multilingual detection + recognition pair (~6 MB). The small/medium tiers carry the full **50+ language** dictionary. On Node/Bun the first call to `initialize()` downloads them from the [Hugging Face mirror](https://huggingface.co/snowfluke/ppu-paddle-ocr-models) into `~/.cache/ppu-paddle-ocr` (see [[Troubleshooting]] for offline/CI setups).
 
 If you target the browser, see [[WebGPU and Browser]].
 

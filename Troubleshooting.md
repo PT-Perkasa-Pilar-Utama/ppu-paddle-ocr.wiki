@@ -37,6 +37,40 @@ For Docker / CI, run that in the image build step. The cache directory:
 | Linux   | `~/.cache/ppu-paddle-ocr`                   |
 | Windows | `C:\Users\<username>\.cache\ppu-paddle-ocr` |
 
+Each file lands in a subdirectory named after a digest of its source URL, so two
+models that share a file name never collide, and pointing a model at a different
+host downloads it again rather than reading the old host's copy.
+
+
+## Browser: "No 'Access-Control-Allow-Origin' header is present" on a model URL
+
+Read this one carefully, because the message names the wrong thing. Some hosts
+answer a model request with `404` when the request carries a referer from an
+origin they blocklist. A 404 response has no CORS headers, so the browser
+reports the missing header rather than the status that is missing it. It is a
+hotlink block, not a CORS misconfiguration, and not COEP either: cors-mode
+requests are exempt from `require-corp`.
+
+Confirm it in one step. Open the model URL directly in a new tab: if it
+downloads, the URL and the host are fine and the referer is the difference.
+
+**ppu-paddle-ocr 6.4.3 and later send no referer on model downloads**, so
+upgrading is the fix. On an older version, or for other cross-origin fetches
+your page makes, send none from the page itself:
+
+```html
+<meta name="referrer" content="no-referrer" />
+```
+
+or as a response header, which also covers requests the meta tag misses:
+
+```
+Referrer-Policy: no-referrer
+```
+
+The default policy is not enough: `strict-origin-when-cross-origin` still sends
+the bare origin, and an origin is what gets blocklisted.
+
 ## Web Worker: "document is not defined" / "HTMLCanvasElement is not defined"
 
 A worker scope exposes neither global. Older versions of this package called

@@ -22,29 +22,26 @@ Available language presets: `V5_ARABIC_MOBILE_MODEL`, `V5_CYRILLIC_MOBILE_MODEL`
 Pre-converted ONNX models are hosted at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models>. Two CDN bases:
 
 ```ts
-const MODEL_BASE =
-  "https://media.githubusercontent.com/media/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
-const DICT_BASE =
-  "https://raw.githubusercontent.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
+const BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/main";
 
 const service = new PaddleOcrService({
   model: {
-    detection: `${MODEL_BASE}/detection/PP-OCRv5_mobile_det_infer.onnx`,
-    recognition: `${MODEL_BASE}/recognition/multi/thai/v5/th_PP-OCRv5_mobile_rec_infer.onnx`,
-    charactersDictionary: `${DICT_BASE}/recognition/multi/thai/v5/ppocrv5_th_dict.txt`,
+    detection: `${BASE}/detection/PP-OCRv5_mobile_det_infer.onnx`,
+    recognition: `${BASE}/recognition/multi/thai/v5/th_PP-OCRv5_mobile_rec_infer.onnx`,
+    charactersDictionary: `${BASE}/recognition/multi/thai/v5/ppocrv5_th_dict.txt`,
   },
 });
 ```
 
-Models are stored with Git LFS (hence `media.githubusercontent.com`); dictionaries are plain text (hence `raw.githubusercontent.com`). The structure is the same for every language - swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, etc.).
+Models and dictionaries share one base on the Hugging Face mirror, which is where the library's own defaults resolve from. The [GitHub repository](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models) remains the source of truth and serves the same paths, models from `media.githubusercontent.com` (Git LFS) and dictionaries from `raw.githubusercontent.com` (plain text), but it sits behind a Git LFS bandwidth budget that the mirror does not. The structure is the same for every language - swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, etc.).
 
 ## Switching languages at runtime
 
 You don't need to construct a new service to switch languages:
 
 ```ts
-await service.changeRecognitionModel(`${MODEL_BASE}/.../ru_PP-OCRv5_mobile_rec_infer.onnx`);
-await service.changeTextDictionary(`${DICT_BASE}/.../ppocrv5_ru_dict.txt`);
+await service.changeRecognitionModel(`${BASE}/.../ru_PP-OCRv5_mobile_rec_infer.onnx`);
+await service.changeTextDictionary(`${BASE}/.../ppocrv5_ru_dict.txt`);
 ```
 
 The detection model can stay put.

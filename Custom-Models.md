@@ -23,16 +23,13 @@ The catalogue spans `V6_TINY_MODEL` (default) / `V6_SMALL_MODEL` / `V6_MEDIUM_MO
 PP-OCRv5 ships in **mobile** and **server** variants. Server models are several times larger but noticeably more accurate on small text and unusual fonts.
 
 ```ts
-const MODEL_BASE =
-  "https://media.githubusercontent.com/media/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
-const DICT_BASE =
-  "https://raw.githubusercontent.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models/refs/heads/main";
+const BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/main";
 
 const service = new PaddleOcrService({
   model: {
-    detection: `${MODEL_BASE}/detection/PP-OCRv5_server_det_infer.onnx`,
-    recognition: `${MODEL_BASE}/recognition/multi/en/v5/en_PP-OCRv5_server_rec_infer.onnx`,
-    charactersDictionary: `${DICT_BASE}/recognition/multi/en/v5/ppocrv5_en_dict.txt`,
+    detection: `${BASE}/detection/PP-OCRv5_server_det_infer.onnx`,
+    recognition: `${BASE}/recognition/multi/en/v5/en_PP-OCRv5_server_rec_infer.onnx`,
+    charactersDictionary: `${BASE}/recognition/multi/en/v5/ppocrv5_en_dict.txt`,
   },
 });
 ```
