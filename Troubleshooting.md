@@ -54,9 +54,8 @@ requests are exempt from `require-corp`.
 Confirm it in one step. Open the model URL directly in a new tab: if it
 downloads, the URL and the host are fine and the referer is the difference.
 
-**ppu-paddle-ocr 6.4.3 and later send no referer on model downloads**, so
-upgrading is the fix. On an older version, or for other cross-origin fetches
-your page makes, send none from the page itself:
+Send no referer from the page. This works on every version, and also covers
+the other cross-origin fetches your page makes:
 
 ```html
 <meta name="referrer" content="no-referrer" />
@@ -70,6 +69,9 @@ Referrer-Policy: no-referrer
 
 The default policy is not enough: `strict-origin-when-cross-origin` still sends
 the bare origin, and an origin is what gets blocklisted.
+
+The library asks for `no-referrer` on its own model downloads as well, so on a
+current version the page-level header is belt and braces rather than the fix.
 
 ## Web Worker: "document is not defined" / "HTMLCanvasElement is not defined"
 
