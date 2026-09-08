@@ -32,10 +32,10 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 
 File bugs and feature requests at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/issues>. Include the runtime (Node/Bun/Deno/browser/React Native + version), the OS, and a minimal reproduction if possible.
 
-## Recent highlights (v6.5.0)
+## Recent highlights (v6.5.1)
 
 - One-shot `ocr()` and `detect()` on every entry point: one call, no service lifecycle. See [[Getting Started]].
 - Per-call overrides on `recognize()`: `minimumConfidence`, `spaceRecovery`, `rotateVerticalCrops`, `recBatchSize`, on Node, Bun, web, and React Native.
-- The REST API takes `minimumConfidence` per request (serve 0.4.0). See [[Docker and REST API]].
+- The REST API takes `minimumConfidence` per request; JSON option fields are typed and upstream fetch failures are `502` (serve 0.5.0). See [[Docker and REST API]].
 - Toolchain on Bun 1.4.2; the test suite runs across two workers.
 - Rotated or warped pages: compose with [ppu-doc-correction](https://github.com/PT-Perkasa-Pilar-Utama/ppu-doc-correction)

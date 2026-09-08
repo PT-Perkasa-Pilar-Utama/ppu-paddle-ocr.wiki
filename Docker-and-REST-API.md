@@ -80,11 +80,15 @@ auth, rate limiting and IP rules, Prometheus metrics, and an OpenAPI spec.
 
 `minimumConfidence` also works as a multipart form field and on the batch, stream, and async bodies. `0` disables the filter for that request.
 
+JSON bodies are typed (serve 0.5.0+): send `minimumConfidence` as a number and `flatten` / `settle` as booleans, not as quoted strings. Multipart form fields are strings by nature and are coerced.
+
 `source` must be a `data:` URI or an `https` URL whose host is in
 `SOURCE_URL_ALLOWLIST` (empty = https disabled). **Local filesystem paths are
 rejected** and URL fetches refuse redirects, so the API never reads arbitrary
 host files or gets steered off-allowlist. Uploads are sniffed by magic bytes;
-non-images get a `400`, not a `500`.
+non-images get a `400`, not a `500`. An allowlisted host that cannot be reached
+(DNS, TLS, refused, or a redirect) is a `502` naming the host, and malformed
+JSON is a `400` in the usual error envelope (serve 0.5.0+).
 
 `POST /v1/detect` takes the same input (`file` or `{ source, engine? }`;
 `strategy`/`flatten` don't apply) and returns
