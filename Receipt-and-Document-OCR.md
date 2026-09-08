@@ -52,6 +52,13 @@ Override at call time without re-initializing:
 await service.recognize(image, { strategy: "cross-line" });
 ```
 
+The same per-call bag takes `minimumConfidence`, `spaceRecovery`, `rotateVerticalCrops`, and `recBatchSize` (v6.5.0+). A receipt pipeline that wants everything for review and only sure hits for totals can do both from one warm service:
+
+```ts
+const forReview = await service.recognize(image, { minimumConfidence: 0 });
+const forTotals = await service.recognize(image, { minimumConfidence: 0.9 });
+```
+
 ## Reading lines and boxes
 
 ```ts

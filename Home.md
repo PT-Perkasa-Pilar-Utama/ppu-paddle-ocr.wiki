@@ -32,10 +32,10 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 
 File bugs and feature requests at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/issues>. Include the runtime (Node/Bun/Deno/browser/React Native + version), the OS, and a minimal reproduction if possible.
 
-## Recent highlights (unreleased on main)
+## Recent highlights (v6.5.0)
 
-- Batched recognition inference: ~35% faster at equal-or-better accuracy (default on, `recognition.recBatchSize`)
-- `recognition.rotateVerticalCrops` reads vertical text lines with no orientation model; opt-in `spaceRecovery` for dropped word gaps
-- `recognition.maxCropSourceSideLength` fixes multi-second stalls on full-resolution scans
-- Standalone CLI binaries (full and slim) attached to every release, signed and provenance-attested
+- One-shot `ocr()` and `detect()` on every entry point: one call, no service lifecycle. See [[Getting Started]].
+- Per-call overrides on `recognize()`: `minimumConfidence`, `spaceRecovery`, `rotateVerticalCrops`, `recBatchSize`, on Node, Bun, web, and React Native.
+- The REST API takes `minimumConfidence` per request (serve 0.4.0). See [[Docker and REST API]].
+- Toolchain on Bun 1.4.2; the test suite runs across two workers.
 - Rotated or warped pages: compose with [ppu-doc-correction](https://github.com/PT-Perkasa-Pilar-Utama/ppu-doc-correction)

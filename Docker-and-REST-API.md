@@ -73,9 +73,12 @@ auth, rate limiting and IP rules, Prometheus metrics, and an OpenAPI spec.
   "source": "data:image/jpeg;base64,...",  // data: URI, or an allowlisted https URL
   "strategy": "per-line",                 // per-box | per-line | cross-line
   "flatten": false,
-  "engine": "opencv"                      // opencv | canvas-native
+  "engine": "opencv",                     // opencv | canvas-native
+  "minimumConfidence": 0.5                // 0..1, overrides MIN_CONFIDENCE for this request (serve 0.4.0+)
 }
 ```
+
+`minimumConfidence` also works as a multipart form field and on the batch, stream, and async bodies. `0` disables the filter for that request.
 
 `source` must be a `data:` URI or an `https` URL whose host is in
 `SOURCE_URL_ALLOWLIST` (empty = https disabled). **Local filesystem paths are

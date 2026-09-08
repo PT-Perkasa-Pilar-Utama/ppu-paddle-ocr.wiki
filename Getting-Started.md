@@ -38,7 +38,20 @@ await service.destroy();
 
 `recognize()` accepts an `ArrayBuffer`, a canvas object, an absolute file path, or an `http(s)` URL - whichever your runtime gives you. (Relative path strings are rejected; resolve them or read the file into a buffer first.)
 
-## 3. Lifecycle
+## 3. One image, no lifecycle
+
+For a single image, `ocr()` and `detect()` (v6.5.0+) create, initialize, use, and destroy a service for you. Nothing leaks between calls, and there is nothing to clean up.
+
+```ts
+import { detect, ocr } from "ppu-paddle-ocr"; // also exported from /web and /mobile
+
+const result = await ocr(imageBuffer);
+const { boxes } = await detect(imageBuffer);
+```
+
+Both take the same options bag as the constructor plus the per-call options, so `ocr(image, { processing: { engine: "canvas-native" }, flatten: true })` works. Every call pays the full `initialize()` cost, so for more than one image use the service below.
+
+## 4. Lifecycle
 
 The service has three required phases:
 
@@ -48,7 +61,7 @@ The service has three required phases:
 
 **Reuse the service.** Don't construct a new `PaddleOcrService` per request - `initialize()` is the expensive step. For servers, create one service at boot and call `recognize()` concurrently.
 
-## 4. Output shape
+## 5. Output shape
 
 ```ts
 // Grouped by detected text line (default)
@@ -62,6 +75,16 @@ const flat = await service.recognize(image, { flatten: true });
 flat.results;       // RecognitionResult[]
 ```
 
+`recognize()` also takes per-call overrides (v6.5.0+): `strategy`, `minimumConfidence`, `spaceRecovery`, `rotateVerticalCrops`, `recBatchSize`, plus `dictionary` and `noCache`. They apply to that call only and leave the service defaults alone.
+
+```ts
+// Same warm service, two thresholds
+const lenient = await service.recognize(image, { minimumConfidence: 0 });
+const strict = await service.recognize(image, { minimumConfidence: 0.9 });
+```
+
+Any call that sets one of these skips the result cache, which is keyed on the image alone.
+
 Each `RecognitionResult` is:
 
 ```ts
@@ -72,7 +95,7 @@ Each `RecognitionResult` is:
 }
 ```
 
-## 5. Detection only
+## 6. Detection only
 
 If you only need to know **where** the text is - layout analysis, region cropping, feeding your own recognizer - skip recognition entirely with `detect()`:
 
@@ -89,7 +112,7 @@ await service.detect(image, { saveCropsTo: "./regions" });
 
 Per-call detection tuning (`maxSideLength`, `minimumAreaThreshold`, paddings) is accepted in the same options object.
 
-## 6. Next steps
+## 7. Next steps
 
 - Skip the code - OCR from the terminal -> [[Command-Line Interface]]
 - Run OCR as a REST API / Docker container -> [[Docker and REST API]]
