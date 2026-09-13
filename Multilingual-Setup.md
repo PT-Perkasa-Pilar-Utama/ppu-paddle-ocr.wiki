@@ -27,21 +27,23 @@ const BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/mai
 const service = new PaddleOcrService({
   model: {
     detection: `${BASE}/detection/PP-OCRv5_mobile_det_infer.onnx`,
-    recognition: `${BASE}/recognition/multi/thai/v5/th_PP-OCRv5_mobile_rec_infer.onnx`,
-    charactersDictionary: `${BASE}/recognition/multi/thai/v5/ppocrv5_th_dict.txt`,
+    recognition: `${BASE}/recognition/multi/th/v5/th_PP-OCRv5_mobile_rec_infer.onnx`,
+    charactersDictionary: `${BASE}/recognition/multi/th/v5/ppocrv5_th_dict.txt`,
   },
 });
 ```
 
-Models and dictionaries share one base on the Hugging Face mirror, which is where the library's own defaults resolve from. The [GitHub repository](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models) remains the source of truth and serves the same paths, models from `media.githubusercontent.com` (Git LFS) and dictionaries from `raw.githubusercontent.com` (plain text), but it sits behind a Git LFS bandwidth budget that the mirror does not. On Node and Bun, v6.6.0 can fall back to that GitHub copy by itself when the Hugging Face mirror rate-limits you: set `PPU_PADDLE_OCR_MODEL_MIRROR=1` (see [[Troubleshooting]]). The structure is the same for every language - swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, etc.).
+Models and dictionaries share one base on the Hugging Face mirror, which is where the library's own defaults resolve from. The [GitHub repository](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models) remains the source of truth and serves the same paths, models from `media.githubusercontent.com` (Git LFS) and dictionaries from `raw.githubusercontent.com` (plain text), but it sits behind a Git LFS bandwidth budget that the mirror does not. On Node and Bun, v6.6.0 can fall back to that GitHub copy by itself when the Hugging Face mirror rate-limits you: set `PPU_PADDLE_OCR_MODEL_MIRROR=1` (see [[Troubleshooting]]). Directory and file names differ per language (Thai is under `multi/th/v5/`, Cyrillic under `multi/cyrillic/v5/`), so copy exact URLs from a preset such as `V5_CYRILLIC_MOBILE_MODEL.recognition`, or print them with `ppu-paddle-ocr models --json --model v5-cyrillic-mobile`.
 
 ## Switching languages at runtime
 
 You don't need to construct a new service to switch languages:
 
 ```ts
-await service.changeRecognitionModel(`${BASE}/.../ru_PP-OCRv5_mobile_rec_infer.onnx`);
-await service.changeTextDictionary(`${BASE}/.../ppocrv5_ru_dict.txt`);
+import { V5_CYRILLIC_MOBILE_MODEL } from "ppu-paddle-ocr";
+
+await service.changeRecognitionModel(V5_CYRILLIC_MOBILE_MODEL.recognition);
+await service.changeTextDictionary(V5_CYRILLIC_MOBILE_MODEL.charactersDictionary);
 ```
 
 The detection model can stay put.

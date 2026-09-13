@@ -28,11 +28,13 @@ const BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/mai
 const service = new PaddleOcrService({
   model: {
     detection: `${BASE}/detection/PP-OCRv5_server_det_infer.onnx`,
-    recognition: `${BASE}/recognition/multi/en/v5/en_PP-OCRv5_server_rec_infer.onnx`,
-    charactersDictionary: `${BASE}/recognition/multi/en/v5/ppocrv5_en_dict.txt`,
+    recognition: `${BASE}/recognition/PP-OCRv5_server_rec_infer.onnx`,
+    charactersDictionary: `${BASE}/recognition/ppocrv5_dict.txt`,
   },
 });
 ```
+
+These are the files `V5_EN_SERVER_MODEL` loads: the general v5 server recognizer with the full `ppocrv5_dict.txt`. There is no English-only v5 server recognizer.
 
 You can mix-and-match - e.g., mobile detection + server recognition if detection is fine but recognition needs the upgrade.
 
