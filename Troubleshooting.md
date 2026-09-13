@@ -41,6 +41,19 @@ Each file lands in a subdirectory named after a digest of its source URL, so two
 models that share a file name never collide, and pointing a model at a different
 host downloads it again rather than reading the old host's copy.
 
+## `HTTP 429 Too Many Requests` while downloading models
+
+The default models download from the Hugging Face mirror, which rate-limits by IP address. Shared addresses such as CI runners hit that limit first.
+
+Since v6.6.0 a failed download waits for the host's `Retry-After` header, capped at 60 seconds, before it retries. If every retry still fails, Node and Bun can fall back to the GitHub copy of the models repo, which serves the same files:
+
+```bash
+PPU_PADDLE_OCR_MODEL_MIRROR=1 bun run your-script.ts
+```
+
+The fallback is off by default. GitHub LFS bandwidth is a monthly budget that every download draws on, so turn it on only where your request volume is small and known, such as CI. It never rewrites a model URL you pass yourself.
+
+In CI, caching `~/.cache/ppu-paddle-ocr` between runs avoids the download entirely.
 
 ## Browser: "No 'Access-Control-Allow-Origin' header is present" on a model URL
 
@@ -119,17 +132,18 @@ Check, in order:
 3. **WebGPU available but not used?** Check `await isWebGpuAvailable()`. If it returns false, your browser/OS doesn't support it.
 4. **INT8 on Apple Silicon**: INT8 is slower than FP32 on M-series chips. Use FP32. See [[Custom Models]].
 5. **Engine**: `canvas-native` is lighter to load but `opencv` produces slightly tighter detection boxes. The speed delta on small images is small.
+6. **Did a GPU provider fall back to CPU?** With `executionProviders: ["cuda", "cpu"]`, a CUDA session that fails to build is rebuilt on CPU without throwing. Pass `session.onSessionFallback` (v6.6.0+) to find out. It receives the original error, once for each model session that fell back.
 
 ## Garbled output, off-by-one characters
 
-Your custom dictionary likely has no trailing newline. The decoder treats the last line as the CTC blank token; without the trailing newline, every character is decoded shifted by one.
-
-Fix: ensure the file ends with `\n`.
+**On v6.5.1 or earlier**, a custom dictionary file without a final newline decodes every character shifted by one. Upgrade to v6.6.0, which aligns the dictionary to the model however its first and last lines are laid out, or make sure the file ends with `\n`:
 
 ```bash
 # Quick check
 tail -c 1 my-dict.txt | xxd     # should show 0a
 ```
+
+**On v6.6.0 or later**, shifted output means the dictionary does not belong to the recognition model. Load the dictionary that ships with that model; see [[Custom Models]].
 
 ## "OpenCV not initialized" in a browser extension
 

@@ -69,7 +69,7 @@ Two things to know:
 
 ## WebGPU acceleration
 
-On WebGPU-capable browsers (Chrome/Edge on Windows/Linux/macOS, Firefox Nightly), inference automatically runs on the GPU - typically **2-5x faster** than WASM with no code changes. The library silently falls back to WASM if WebGPU initialization fails.
+On WebGPU-capable browsers (Chrome/Edge on Windows/Linux/macOS, Firefox Nightly), inference automatically runs on the GPU - typically **2-5x faster** than WASM with no code changes. The library silently falls back to WASM if WebGPU initialization fails. Pass `session.onSessionFallback` (v6.6.0+) to be told when that happens; it receives the original error.
 
 ```ts
 import { isWebGpuAvailable, getDefaultWebExecutionProviders }

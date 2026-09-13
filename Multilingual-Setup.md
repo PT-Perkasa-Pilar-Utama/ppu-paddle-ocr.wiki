@@ -19,7 +19,7 @@ Available language presets: `V5_ARABIC_MOBILE_MODEL`, `V5_CYRILLIC_MOBILE_MODEL`
 
 ## The manual path: raw URLs
 
-Pre-converted ONNX models are hosted at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models>. Two CDN bases:
+Pre-converted ONNX models are hosted at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models>. One base covers every model and dictionary:
 
 ```ts
 const BASE = "https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/main";
@@ -33,7 +33,7 @@ const service = new PaddleOcrService({
 });
 ```
 
-Models and dictionaries share one base on the Hugging Face mirror, which is where the library's own defaults resolve from. The [GitHub repository](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models) remains the source of truth and serves the same paths, models from `media.githubusercontent.com` (Git LFS) and dictionaries from `raw.githubusercontent.com` (plain text), but it sits behind a Git LFS bandwidth budget that the mirror does not. The structure is the same for every language - swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, etc.).
+Models and dictionaries share one base on the Hugging Face mirror, which is where the library's own defaults resolve from. The [GitHub repository](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models) remains the source of truth and serves the same paths, models from `media.githubusercontent.com` (Git LFS) and dictionaries from `raw.githubusercontent.com` (plain text), but it sits behind a Git LFS bandwidth budget that the mirror does not. On Node and Bun, v6.6.0 can fall back to that GitHub copy by itself when the Hugging Face mirror rate-limits you: set `PPU_PADDLE_OCR_MODEL_MIRROR=1` (see [[Troubleshooting]]). The structure is the same for every language - swap `thai/th` with the script and language code (`cyrillic/ru`, `arabic/ar`, `devanagari/hi`, `korean/ko`, etc.).
 
 ## Switching languages at runtime
 
@@ -56,7 +56,7 @@ const result = await service.recognize(image, {
 });
 ```
 
-**Leave a trailing newline in the dictionary file.** The decoder treats the final line as the blank/CTC token; missing newline shifts every character by one.
+**Dictionary file layout does not matter on v6.6.0+.** A leading blank line and a final newline are both optional, and the library aligns the file to the model either way. On v6.5.1 and earlier, keep a final newline in the file, or every character decodes shifted by one.
 
 ## Supported scripts
 
