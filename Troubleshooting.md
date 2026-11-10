@@ -134,6 +134,27 @@ Check, in order:
 5. **Engine**: `canvas-native` is lighter to load but `opencv` produces slightly tighter detection boxes. The speed delta on small images is small.
 6. **Did a GPU provider fall back to CPU?** With `executionProviders: ["cuda", "cpu"]`, a CUDA session that fails to build is rebuilt on CPU without throwing. Pass `session.onSessionFallback` (v6.6.0+) to find out. It receives the original error, once for each model session that fell back.
 
+## Garbled or missing text on a photo of curled or tilted paper
+
+Curved text lines degrade both detection and recognition, and a larger model does not fix that. Enable document unwarping, which flattens the page before detection:
+
+```ts
+const service = new PaddleOcrService({ unwarping: { enabled: true } });
+```
+
+If the result is unchanged, check what the stage did with `await service.unwarp(image)`. A `{ status: "skipped", reason }` result means the input was read as it was: `flat` (under 1 degree of distortion), `no-gain` (the second prediction did not measure at most 95% of the first one's distortion), `folded` (the predicted grid crosses itself), or `out-of-frame` (most of the page lies outside the photo). The stage handles one page per photo. See [[Receipt and Document OCR]].
+
+## "Unwarping is not available on this service"
+
+A call passed `unwarp: true` to a service that was built without the stage. The model loads only during `initialize()`, so set the option in the constructor:
+
+```ts
+const service = new PaddleOcrService({ unwarping: { enabled: true } });
+await service.initialize();
+```
+
+On the CLI, pass `--unwarp`. `--model-unwarping` alone is a usage error (exit code 2).
+
 ## Garbled output, off-by-one characters
 
 **On v6.5.1 or earlier**, a custom dictionary file without a final newline decodes every character shifted by one. Upgrade to v6.6.0, which aligns the dictionary to the model however its first and last lines are laid out, or make sure the file ends with `\n`:

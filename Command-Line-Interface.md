@@ -103,6 +103,7 @@ OCR a single image. Recognized text is written to **stdout**.
 ppu-paddle-ocr recognize receipt.jpg
 ppu-paddle-ocr recognize https://example.com/invoice.png --json --pretty
 ppu-paddle-ocr recognize scan.png --strategy per-box --flatten -o out.json --json
+ppu-paddle-ocr recognize curled-receipt.jpg --unwarp
 ```
 
 The image argument is a local path (absolute or relative) or an `http(s)` URL.
@@ -122,7 +123,9 @@ ppu-paddle-ocr detect receipt.jpg --save-crops ./regions
 Output is an array of `{ x, y, width, height }` boxes in original image
 coordinates. `--save-crops <dir>` additionally writes each region as
 `crop_000.png`, `crop_001.png`, ... into the folder. The detection tuning
-flags below (`--max-side-length`, `--min-area`, ...) apply here too.
+flags below (`--max-side-length`, `--min-area`, ...) apply here too. With
+`--unwarp`, boxes are still in the coordinates of the input image, and
+`--save-crops` writes crops cut from the flattened page.
 
 ### batch
 
@@ -157,6 +160,7 @@ time in CI or a Docker build so the first `recognize` pays no download latency:
 ```bash
 ppu-paddle-ocr download-models       # fetch the default v6 models into the cache
 ppu-paddle-ocr clear-cache           # remove them (e.g. after a model upgrade)
+ppu-paddle-ocr download-models --unwarp   # also cache the unwarping model (~30 MB)
 ```
 
 ### models
@@ -169,6 +173,8 @@ so you can preview a config without running OCR:
 ppu-paddle-ocr models --json
 ppu-paddle-ocr models --json --engine canvas-native --strategy cross-line
 ```
+
+The JSON includes `unwarping: { enabled, model }`.
 
 ## Flags
 
@@ -200,6 +206,15 @@ See [[Receipt and Document OCR]] for choosing a strategy.
 
 Pick a preset by name, or point the granular flags at language- or
 accuracy-specific files - see [[Multilingual Setup]] and [[Custom Models]].
+
+### Document unwarping (recognize / detect / batch / stream)
+
+| Flag                          | Default | Meaning                                                                                  |
+| :---------------------------- | :------ | :--------------------------------------------------------------------------------------- |
+| `--unwarp`                    | off     | Flatten a curled, folded, or tilted page before detection; loads one more model (~30 MB). `download-models --unwarp` caches that model. |
+| `--model-unwarping <path\|url>` | built-in | Override the unwarping model; needs `--unwarp` (without it the CLI exits with code 2)   |
+
+Boxes stay in the coordinates of the input image. The stage leaves a flat page as it is. See [[Receipt and Document OCR]] for when it helps.
 
 ### Detection tuning
 

@@ -13,6 +13,7 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 | Run OCR as a REST API / Docker container              | [[Docker and REST API]]                                           |
 | OCR receipts, invoices, or scanned documents          | [[Receipt and Document OCR]]                                      |
 | Get text bounding boxes or crops without recognition  | [[Receipt and Document OCR]] (detection only)                     |
+| Read photos of curled, folded, or tilted paper        | [[Receipt and Document OCR]] (document unwarping)                 |
 | Recognize non-English text (Thai, Arabic, Cyrillic)   | [[Multilingual Setup]]                                            |
 | Run OCR in a browser, a web worker, or an extension   | [[WebGPU and Browser]]                                            |
 | Use server-grade, INT8, or your own trained models    | [[Custom Models]]                                                 |
@@ -32,10 +33,11 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 
 File bugs and feature requests at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/issues>. Include the runtime (Node/Bun/Deno/browser/React Native + version), the OS, and a minimal reproduction if possible.
 
-## Recent highlights (v6.6.0)
+## Recent highlights (v6.7.0)
 
+- Document unwarping (v6.7.0): `unwarping: { enabled: true }` flattens a photo of a curled, folded, or tilted page before detection, and boxes stay in the coordinates of your image. Off by default. See [[Receipt and Document OCR]].
 - `session.onSessionFallback` tells you when your execution providers failed and the session was rebuilt on CPU or WASM. See [[Troubleshooting]].
 - Model downloads honour `Retry-After`, and `PPU_PADDLE_OCR_MODEL_MIRROR=1` falls back to the GitHub copy of the models when the Hugging Face mirror rate-limits you. See [[Troubleshooting]].
 - A dictionary file without a final newline no longer decodes every character shifted by one. See [[Multilingual Setup]].
 - One-shot `ocr()` and `detect()` on every entry point (v6.5.0): one call, no service lifecycle. See [[Getting Started]].
-- Rotated or warped pages: compose with [ppu-doc-correction](https://github.com/PT-Perkasa-Pilar-Utama/ppu-doc-correction)
+- Rotated pages: compose with [ppu-doc-correction](https://github.com/PT-Perkasa-Pilar-Utama/ppu-doc-correction) for orientation. Curled or folded pages now have the built-in unwarping stage above.

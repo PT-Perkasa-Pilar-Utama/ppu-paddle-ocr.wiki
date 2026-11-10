@@ -83,7 +83,7 @@ const lenient = await service.recognize(image, { minimumConfidence: 0 });
 const strict = await service.recognize(image, { minimumConfidence: 0.9 });
 ```
 
-Any call that sets one of these skips the result cache, which is keyed on the image alone.
+Any call that sets one of these skips the result cache. The cache key is the image plus the detection session, recognition session, dictionary, and unwarping state in use, so two service instances do not share entries.
 
 Each `RecognitionResult` is:
 
@@ -116,7 +116,7 @@ Per-call detection tuning (`maxSideLength`, `minimumAreaThreshold`, paddings) is
 
 - Skip the code - OCR from the terminal -> [[Command-Line Interface]]
 - Run OCR as a REST API / Docker container -> [[Docker and REST API]]
-- Add preprocessing for noisy scans -> [[Receipt and Document OCR]]
+- Add preprocessing for noisy scans, or flatten photos of curled paper with `unwarping: { enabled: true }` -> [[Receipt and Document OCR]]
 - Work with non-English or per-language models -> [[Multilingual Setup]]
 - Run in a browser -> [[WebGPU and Browser]]
 - Try server-grade or INT8 models -> [[Custom Models]]

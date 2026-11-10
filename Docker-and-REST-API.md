@@ -137,6 +137,7 @@ Set via `-e` (Docker) or `.env`. Full annotated list in `apps/serve/.env.example
 | `EXECUTION_PROVIDERS`                                 | `cpu`              | Comma list, e.g. `cuda,cpu`                                         |
 | `DEFAULT_STRATEGY`                                    | `per-line`          | `per-box` \| `per-line` \| `cross-line`                             |
 | `DEFAULT_ENGINE`                                      | `opencv`           | `opencv` \| `canvas-native`                                         |
+| `UNWARPING_ENABLED`                                   | `false`            | Load the unwarping model at startup; flatten curled pages (+300 ms per image) |
 | `MIN_CONFIDENCE`                                      | `0.5` (library)    | Drop recognized items below this confidence; `0` disables           |
 | `MAX_SIDE_LENGTH`                                     | `auto` (library)   | Detection size cap in px, or `auto` (scales with the input)         |
 | `MODEL_DETECTION` / `MODEL_RECOGNITION` / `MODEL_DICT`| default v6 tiny    | Override model sources                                              |
@@ -147,6 +148,7 @@ Set via `-e` (Docker) or `.env`. Full annotated list in `apps/serve/.env.example
 
 ## Notes and limits
 
+- **Document unwarping.** Start the server with `UNWARPING_ENABLED=true` to load the unwarping model (about 30 MB) at startup; every request then flattens curled, folded, or tilted pages before detection. Send `"unwarp": false` to skip the stage for one request. `"unwarp": true` on a server started without `UNWARPING_ENABLED` returns a `400` that names the setting. The field works on `/v1/ocr`, `/v1/detect`, and the batch, stream, and async endpoints (JSON field or multipart form field), boxes stay in the coordinates of the image you sent, and `GET /v1/models` reports `unwarping.enabled`. See [[Receipt and Document OCR]] for what the stage does and costs. The playground has a "Page unwarping" checkbox.
 - **Concurrency.** Single-image OCR flows through the shared queue; batch
   endpoints use `batchRecognize`'s own bounded concurrency.
 - **Async tasks are in-memory** (per-instance). For multi-replica deployments,

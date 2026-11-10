@@ -38,6 +38,40 @@ const result = await service.recognize(cleaned);
 
 For browser extensions or environments where OpenCV.js can't load, swap `ImageProcessor` for `CanvasProcessor` from `ppu-ocv/canvas`.
 
+## Photos of curled, folded, or tilted paper
+
+A camera photo of a curled receipt bends the text lines, and detection and recognition both degrade as the bend grows. Document unwarping flattens the page before detection so the lines are straight when they are detected and read. It is off by default.
+
+```ts
+import { PaddleOcrService } from "ppu-paddle-ocr";
+
+const service = new PaddleOcrService({ unwarping: { enabled: true } });
+await service.initialize(); // also loads the unwarping model (about 30 MB, downloaded once)
+
+const { text, lines } = await service.recognize("/abs/path/curled-receipt.jpg");
+```
+
+Boxes in the result are in the coordinates of the image you passed in, not of the flattened page, so you can draw them on the original photo. Pass `{ unwarp: false }` to a single `recognize()` or `detect()` call to skip the stage for that image. `detect({ crop: true })` and `detect({ saveCropsTo })` cut their crops from the flattened page.
+
+Use it for photos of paper that is not flat. Do not use it for flat scans and screenshots: the stage measures them as flat and skips them, so you pay for the model run and the image does not change.
+
+The stage reads the page's shape twice. It keeps the correction only when the second look shows at most 95% of the first look's distortion. Otherwise it returns the input untouched, and `service.unwarp(image)` reports why: `flat`, `no-gain`, `folded`, or `out-of-frame`.
+
+Measured on `assets/receipt.jpg` (720 x 1280), default PP-OCRv6 tiny models, Apple Silicon CPU, character accuracy = 1 - Levenshtein distance / ground-truth length. The curled inputs are computed curls of that photo, not real photos of curled paper.
+
+| Input                          | Stage off | Stage on | Stage outcome       |
+| :----------------------------- | --------: | -------: | :------------------ |
+| Flat original                  |     99.5% |    99.5% | skipped (`no-gain`) |
+| Slight curl (bow 3% of height) |     90.1% |    90.1% | skipped (`no-gain`) |
+| Curl 4%                        |     72.6% |    98.4% | unwarped            |
+| Curl 5%                        |     27.9% |    97.4% | unwarped            |
+| Curl 6%                        |     30.3% |    81.2% | unwarped            |
+| Curl 8%                        |     29.8% |    98.2% | unwarped            |
+| Curl 10%                       |     18.0% |    87.7% | unwarped            |
+| Curl 14%                       |      1.0% |    96.3% | unwarped            |
+
+Limits: one page per photo (no multi-page split); the acceptance thresholds were calibrated on the receipt fixture only; sizing the page from curve length corrects curl but leaves some perspective foreshortening on pages shot at a steep angle; React Native runs the same code path but has not been run on a device. The full option list is in the README section [Document Unwarping](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/blob/main/README.md#document-unwarping).
+
 ## Pick a recognition strategy
 
 | Strategy     | When to use                                                                   |

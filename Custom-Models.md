@@ -85,6 +85,19 @@ const service = new PaddleOcrService({
 });
 ```
 
+## Unwarping model
+
+Document unwarping loads its own model, only when `unwarping: { enabled: true }` is set. The default is `UNWARPING_MODEL_URL` (`https://huggingface.co/snowfluke/ppu-paddle-ocr-models/resolve/main/correction/UVDoc_grid.onnx`, 31,587,333 bytes). Override it with `model.unwarping`, a path, URL, or `ArrayBuffer`:
+
+```ts
+const service = new PaddleOcrService({
+  unwarping: { enabled: true },
+  model: { unwarping: "./models/UVDoc_grid.onnx" },
+});
+```
+
+The model must take a `[1, 3, 712, 488]` image and return the deformation grid as `[1, 2, rows, columns]`. The stock PaddleOCR `UVDoc.onnx` returns a corrected image and is rejected. `examples/export-unwarping-grid-onnx.py` in the repo cuts it at the grid and leaves the weights unchanged. See [[Receipt and Document OCR]] for when to enable the stage.
+
 ## Hot-swapping models
 
 ```ts
