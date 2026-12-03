@@ -72,3 +72,13 @@ const result = await service.recognize(image, {
 | Southeast Asian | Thai                                                        |
 
 Browse the full list under `recognition/multi/` in the [models repo](https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models).
+
+## Pages that mix scripts
+
+In the document pipeline (v6.8.0), `document.scripts` adds readers for other scripts, and each line keeps its best reading. Arabic and Hebrew come out in reading order. Hebrew has its own reader, `"hebrew"`, which is not a preset:
+
+```ts
+new PaddleOcrService({ document: { enabled: true, scripts: ["v5-arabic-mobile", "hebrew"] } });
+```
+
+Vertical Japanese is read column by column from the right with `model: MODEL_PRESETS["v5-mobile"]`; the default models have no kana. See [[Document Pipeline and PDF]].

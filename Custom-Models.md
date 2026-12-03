@@ -98,6 +98,10 @@ const service = new PaddleOcrService({
 
 The model must take a `[1, 3, 712, 488]` image and return the deformation grid as `[1, 2, rows, columns]`. The stock PaddleOCR `UVDoc.onnx` returns a corrected image and is rejected. `examples/export-unwarping-grid-onnx.py` in the repo cuts it at the grid and leaves the weights unchanged. See [[Receipt and Document OCR]] for when to enable the stage.
 
+## Document pipeline models
+
+Each model of the document pipeline can be replaced through `model`, as a path, URL, or `ArrayBuffer`: `layout`, `orientation`, `textlineOrientation`, `table`, `accurateTable`, `tableCells`, `formulaEncoder`, `formulaDecoder`, and `formulaTokenizer`. The default links are in `DOCUMENT_MODEL_URLS` and `ACCURATE_TABLE_MODEL`, and the Hebrew reader's in `HEBREW_MODEL`. See [[Document Pipeline and PDF]].
+
 ## Hot-swapping models
 
 ```ts

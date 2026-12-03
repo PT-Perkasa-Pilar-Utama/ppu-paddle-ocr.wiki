@@ -5,6 +5,7 @@
 - [[Command-Line Interface]]
 - [[Docker and REST API]]
 - [[Receipt and Document OCR]]
+- [[Document Pipeline and PDF]]
 - [[Multilingual Setup]]
 - [[WebGPU and Browser]]
 - [[Custom Models]]

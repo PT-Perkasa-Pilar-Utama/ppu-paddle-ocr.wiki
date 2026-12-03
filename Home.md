@@ -14,6 +14,7 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 | OCR receipts, invoices, or scanned documents          | [[Receipt and Document OCR]]                                      |
 | Get text bounding boxes or crops without recognition  | [[Receipt and Document OCR]] (detection only)                     |
 | Read photos of curled, folded, or tilted paper        | [[Receipt and Document OCR]] (document unwarping)                 |
+| Turn a page or a PDF into Markdown, tables, formulas  | [[Document Pipeline and PDF]]                                     |
 | Recognize non-English text (Thai, Arabic, Cyrillic)   | [[Multilingual Setup]]                                            |
 | Run OCR in a browser, a web worker, or an extension   | [[WebGPU and Browser]]                                            |
 | Use server-grade, INT8, or your own trained models    | [[Custom Models]]                                                 |
@@ -33,8 +34,9 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 
 File bugs and feature requests at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/issues>. Include the runtime (Node/Bun/Deno/browser/React Native + version), the OS, and a minimal reproduction if possible.
 
-## Recent highlights (v6.7.0)
+## Recent highlights (v6.8.0)
 
+- Document pipeline (v6.8.0): `recognizeDocument()` returns a page's blocks in reading order and the page as Markdown, with tables as HTML and formulas as LaTeX. `ppu-paddle-ocr/pdf` reads PDFs, using their own text where it can be trusted. It also reads right-to-left text, Hebrew, and vertical Japanese. Off by default. See [[Document Pipeline and PDF]].
 - Document unwarping (v6.7.0): `unwarping: { enabled: true }` flattens a photo of a curled, folded, or tilted page before detection, and boxes stay in the coordinates of your image. Off by default. See [[Receipt and Document OCR]].
 - `session.onSessionFallback` tells you when your execution providers failed and the session was rebuilt on CPU or WASM. See [[Troubleshooting]].
 - Model downloads honour `Retry-After`, and `PPU_PADDLE_OCR_MODEL_MIRROR=1` falls back to the GitHub copy of the models when the Hugging Face mirror rate-limits you. See [[Troubleshooting]].

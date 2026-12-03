@@ -90,6 +90,7 @@ pulled automatically. Things to know:
 | `detect <img>`     | Detect text boxes only, no recognition (JSON to stdout)           |
 | `batch <glob...>`  | OCR many images (globs or a list); results index-aligned to input |
 | `stream <glob...>` | OCR many images, printing each result as soon as it finishes      |
+| `document <glob...>` | Read whole pages (images or PDFs) as Markdown, or JSON with `--json` |
 | `download-models`  | Pre-warm the model cache (`~/.cache/ppu-paddle-ocr`)              |
 | `clear-cache`      | Delete the cached model files                                     |
 | `models`           | Print the active models, defaults, and execution providers        |
@@ -152,6 +153,18 @@ ppu-paddle-ocr stream "scans/*.png"
 ppu-paddle-ocr stream "scans/*.png" --json     # NDJSON, one object per line
 ```
 
+### document
+
+Reads whole pages, images or PDFs, as Markdown: layout in reading order, tables as HTML, and formulas as LaTeX. It loads about 263 MB of models. PDF input needs the `@embedpdf/pdfium` package, and the standalone binaries include it.
+
+```bash
+ppu-paddle-ocr document report.pdf -o report.md
+ppu-paddle-ocr document "scans/*.png" --json --pretty
+ppu-paddle-ocr document page.png --scripts v5-arabic-mobile,hebrew
+```
+
+See [[Document Pipeline and PDF]] for what each stage does.
+
 ### download-models / clear-cache
 
 Manage the on-disk model cache (`~/.cache/ppu-paddle-ocr`). Warm it ahead of
@@ -161,6 +174,7 @@ time in CI or a Docker build so the first `recognize` pays no download latency:
 ppu-paddle-ocr download-models       # fetch the default v6 models into the cache
 ppu-paddle-ocr clear-cache           # remove them (e.g. after a model upgrade)
 ppu-paddle-ocr download-models --unwarp   # also cache the unwarping model (~30 MB)
+ppu-paddle-ocr download-models --document # also cache the document models (~263 MB)
 ```
 
 ### models
@@ -215,6 +229,22 @@ accuracy-specific files - see [[Multilingual Setup]] and [[Custom Models]].
 | `--model-unwarping <path\|url>` | built-in | Override the unwarping model; needs `--unwarp` (without it the CLI exits with code 2)   |
 
 Boxes stay in the coordinates of the input image. The stage leaves a flat page as it is. See [[Receipt and Document OCR]] for when it helps.
+
+### Document pipeline (document)
+
+| Flag                          | Meaning                                                            |
+| :---------------------------- | :----------------------------------------------------------------- |
+| `--no-orientation`            | Keep sideways and upside-down pages as they are                    |
+| `--no-deskew`                 | Do not straighten tilted pages                                     |
+| `--no-textline-orientation`   | Do not check for upside-down text lines                            |
+| `--no-tables`                 | Return tables as text                                              |
+| `--accurate-tables`           | Read tables with larger models (adds ~497 MB)                      |
+| `--no-formulas`               | Do not read formulas as LaTeX (saves a ~118 MB model)              |
+| `--scripts <presets>`         | Comma-separated presets, or `hebrew`, that also read every line    |
+| `--include-furniture`         | Keep page headers, footers, and page numbers in the Markdown       |
+| `--no-text-layer`             | (PDF) Read every page with OCR                                     |
+| `--dpi <n>`                   | (PDF) Resolution the pages are rendered at (default 200)           |
+| `--password <text>`           | (PDF) Password of an encrypted file                                |
 
 ### Detection tuning
 

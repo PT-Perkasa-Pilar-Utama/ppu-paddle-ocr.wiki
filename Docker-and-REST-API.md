@@ -53,6 +53,7 @@ auth, rate limiting and IP rules, Prometheus metrics, and an OpenAPI spec.
 | :----- | :------------------------ | :------------------------------------------------------------- |
 | POST   | `/v1/ocr`                 | Sync OCR - `multipart/form-data` (`file`) or JSON `{ source }` |
 | POST   | `/v1/detect`              | Detection only - boxes, no recognition (same input as `/v1/ocr`) |
+| POST   | `/v1/document`            | Image or PDF to Markdown and blocks (needs `DOCUMENT_ENABLED=true`) |
 | POST   | `/v1/ocr/batch`           | Sync batch - JSON `{ sources: string[] }`                      |
 | POST   | `/v1/ocr/stream`          | SSE - one event per image as it finishes                       |
 | POST   | `/v1/ocr/async`           | Enqueue a batch -> `202 { taskId }`                            |
@@ -148,6 +149,7 @@ Set via `-e` (Docker) or `.env`. Full annotated list in `apps/serve/.env.example
 
 ## Notes and limits
 
+- **Documents and PDFs.** `POST /v1/document` takes an image or a PDF, as a `file` upload or JSON `{ source }`, and returns `{ pages }` with each page's `markdown`, `text`, `blocks`, and `rotation`. The options are `engine`, `orientation`, `textlineOrientation`, `tables`, `formulas`, `includeFurniture`, `unwarp`, and `password`. Start the server with `DOCUMENT_ENABLED=true` to load the models (about 263 MB, downloaded on the first start, because the Docker images do not include them); without it, the route answers `400`. A PDF that is damaged, locked, or longer than `MAX_PDF_PAGES` (default 8) also gets a `400`. A page takes about 3 seconds on a laptop CPU, so raise `REQUEST_TIMEOUT_SECONDS` together with `MAX_PDF_PAGES`. `GET /v1/models` reports `document.enabled`. See [[Document Pipeline and PDF]].
 - **Document unwarping.** Start the server with `UNWARPING_ENABLED=true` to load the unwarping model (about 30 MB) at startup; every request then flattens curled, folded, or tilted pages before detection. Send `"unwarp": false` to skip the stage for one request. `"unwarp": true` on a server started without `UNWARPING_ENABLED` returns a `400` that names the setting. The field works on `/v1/ocr`, `/v1/detect`, and the batch, stream, and async endpoints (JSON field or multipart form field), boxes stay in the coordinates of the image you sent, and `GET /v1/models` reports `unwarping.enabled`. See [[Receipt and Document OCR]] for what the stage does and costs. The playground has a "Page unwarping" checkbox.
 - **Concurrency.** Single-image OCR flows through the shared queue; batch
   endpoints use `batchRecognize`'s own bounded concurrency.
