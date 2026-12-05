@@ -34,8 +34,9 @@ Welcome. This wiki is a **task-oriented companion** to the [README](https://gith
 
 File bugs and feature requests at <https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr/issues>. Include the runtime (Node/Bun/Deno/browser/React Native + version), the OS, and a minimal reproduction if possible.
 
-## Recent highlights (v6.8.0)
+## Recent highlights (v6.9.0)
 
+- PP-DocLayoutV4 (v6.9.0) is an option for the document pipeline's layout stage: `model: { layout: LAYOUT_V4_MODEL_URL }`. PP-DocLayoutV3 stays the default. See [[Document Pipeline and PDF]].
 - Document pipeline (v6.8.0): `recognizeDocument()` returns a page's blocks in reading order and the page as Markdown, with tables as HTML and formulas as LaTeX. `ppu-paddle-ocr/pdf` reads PDFs, using their own text where it can be trusted. It also reads right-to-left text, Hebrew, and vertical Japanese. Off by default. See [[Document Pipeline and PDF]].
 - Document unwarping (v6.7.0): `unwarping: { enabled: true }` flattens a photo of a curled, folded, or tilted page before detection, and boxes stay in the coordinates of your image. Off by default. See [[Receipt and Document OCR]].
 - `session.onSessionFallback` tells you when your execution providers failed and the session was rebuilt on CPU or WASM. See [[Troubleshooting]].

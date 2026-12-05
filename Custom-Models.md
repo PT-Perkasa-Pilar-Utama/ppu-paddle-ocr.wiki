@@ -114,6 +114,6 @@ Useful for multi-tenant servers where each tenant has their own fine-tuned recog
 
 ## Known limitations
 
-- **Tables**: text inside cells is detected, but row/column structure is not preserved. Use a layout model (PP-DocLayoutV2/V3 in the models repo) if you need it.
+- **Tables**: `recognize()` detects the text inside cells but does not keep the rows and columns. Use `recognizeDocument()` to get tables as HTML. See [[Document Pipeline and PDF]].
 - **Math formulas**: not supported by the standard recognition models.
 - **Hand-writing**: PP-OCR models are trained primarily on printed text; cursive and rough handwriting will score poorly.

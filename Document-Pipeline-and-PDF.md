@@ -36,6 +36,8 @@ For one page without a service to manage, use `ocrDocument(image, options)`. For
 | Tables as HTML                          | SLANet_plus                 |   8 MB | `tables: false`              |
 | More accurate tables                    | SLANeXt_wired, RT-DETR-L    | 497 MB | on with `tables: "accurate"` |
 
+PP-DocLayoutV4 (v6.9.0, 134 MB) can replace PP-DocLayoutV3 with `model: { layout: LAYOUT_V4_MODEL_URL }`. V3 stays the default because the table stage passes fewer checks after V4: 81 of 105 against 87 with V3, on 20 benchmark table pages that were not used for tuning.
+
 Set a stage to `false` in the constructor to skip its download, or in one call to skip it for that page. Asking a call for a stage that was not loaded throws. `downloadModels({ document: true })` fills the cache for CI or a Docker build, and `downloadModels({ accurateTables: true })` adds the large table models.
 
 ## PDF input
