@@ -112,7 +112,33 @@ await service.detect(image, { saveCropsTo: "./regions" });
 
 Per-call detection tuning (`maxSideLength`, `minimumAreaThreshold`, paddings) is accepted in the same options object.
 
-## 7. Next steps
+## 7. Recognition at given boxes
+
+The other half: if another detector already found the lines, `recognizeBoxes()` (v6.11.0) reads them with this service's recognizer, without running detection:
+
+```ts
+const results = await service.recognizeBoxes(image, boxes);
+// results[i]: { text, confidence, box: boxes[i] }
+```
+
+It returns one result per box, in the order given. Boxes are read as given, so pad them yourself if your detector's boxes are tighter than this one's. Nothing is sorted, grouped into lines, dropped for low confidence, or cached.
+
+## 8. Single stages
+
+For a service used only for page orientation or unwarping, `text: { enabled: false }` (v6.11.0) skips the detection and recognition models:
+
+```ts
+const service = new PaddleOcrService({
+  text: { enabled: false },
+  pageOrientation: { enabled: true }, // about 7 MB
+});
+await service.initialize();
+const { rotation, confidence } = await service.orient(image); // 0 | 90 | 180 | 270
+```
+
+`rotation` is how far to turn the page counter-clockwise to make it upright: a page lying a quarter turn clockwise gives 90. ppu-indra-ocr counts the other way. With text off, `recognize()`, `detect()` and `recognizeBoxes()` throw.
+
+## 9. Next steps
 
 - Skip the code - OCR from the terminal -> [[Command-Line Interface]]
 - Run OCR as a REST API / Docker container -> [[Docker and REST API]]

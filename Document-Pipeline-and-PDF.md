@@ -20,7 +20,7 @@ for (const block of page.blocks) {
 await service.destroy();
 ```
 
-`blocks` is a union on `type`: `"text"`, `"heading"`, `"code"`, `"figure"`, `"table"`, and `"formula"`. Check `type` before you read a field that only one kind has. Boxes are in the coordinates of the image you passed in, and `rotation` says how far the page was turned.
+`blocks` is a union on `type`: `"text"`, `"heading"`, `"code"`, `"figure"`, `"table"`, and `"formula"`. Check `type` before you read a field that only one kind has. Boxes are in the coordinates of the image you passed in, and `rotation` is how far the page was turned counter-clockwise to make it upright (a page lying a quarter turn clockwise gives 90). `orient()` gives the same value alone, without layout or recognition; see [[Getting Started]].
 
 For one page without a service to manage, use `ocrDocument(image, options)`. For many pages, `batchRecognizeDocument()` and `batchRecognizeDocumentStream()` take the same controls as `batchRecognize()`.
 
