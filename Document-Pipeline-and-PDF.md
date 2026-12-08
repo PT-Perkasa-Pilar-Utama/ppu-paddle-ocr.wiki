@@ -8,7 +8,7 @@
 import { PaddleOcrService } from "ppu-paddle-ocr";
 
 const service = new PaddleOcrService({ document: { enabled: true } });
-await service.initialize(); // also loads the document models (about 263 MB, cached on Node and Bun)
+await service.initialize(); // also loads the document models (about 186 MB, cached on Node and Bun)
 
 const page = await service.recognizeDocument(imageBuffer);
 console.log(page.markdown);
@@ -31,12 +31,14 @@ For one page without a service to manage, use `ocrDocument(image, options)`. For
 | Page orientation                        | PP-LCNet_x1_0_doc_ori       |   7 MB | `orientation: false`         |
 | Straighten a tilted page                | none                        |      - | `deskew: false`              |
 | Layout and reading order                | PP-DocLayoutV3              | 130 MB | always on                    |
-| Formulas to LaTeX                       | pix2text-mfr                | 118 MB | `formulas: false`            |
+| Formulas to LaTeX                       | pix2text-mfr int8           |  41 MB | `formulas: false`            |
 | Upside-down text lines                  | PP-LCNet_x0_25_textline_ori |   1 MB | `textlineOrientation: false` |
 | Tables as HTML                          | SLANet_plus                 |   8 MB | `tables: false`              |
 | More accurate tables                    | SLANeXt_wired, RT-DETR-L    | 497 MB | on with `tables: "accurate"` |
 
 PP-DocLayoutV4 (v6.9.0, 134 MB) can replace PP-DocLayoutV3 with `model: { layout: LAYOUT_V4_MODEL_URL }`. V3 stays the default because the table stage passes fewer checks after V4: 81 of 105 against 87 with V3, on 20 benchmark table pages that were not used for tuning.
+
+Since v6.10.0 the formula model is pix2text-mfr with int8 weights and a decoder cache, about 15 times faster per formula than the 118 MB fp32 files, at the same accuracy on 315 OmniDocBench formulas. A `model.formulaDecoder` given without `model.formulaDecoderWithPast` decodes without a cache.
 
 Set a stage to `false` in the constructor to skip its download, or in one call to skip it for that page. Asking a call for a stage that was not loaded throws. `downloadModels({ document: true })` fills the cache for CI or a Docker build, and `downloadModels({ accurateTables: true })` adds the large table models.
 
@@ -58,6 +60,34 @@ for await (const page of recognizePdfStream(service, pdfBytes, { dpi: 150 })) {
 ```
 
 The PDF's own text is used where it can be trusted, and OCR reads what it does not cover, so a scan with a digital stamp keeps both. `source` is `"text-layer"` or `"ocr"`. Set `textLayer: "never"` to use OCR only, and `password` for an encrypted file. Pages render at `dpi` (default 200). `recognizePdf()` also finds headers and footers that repeat across pages; they stay out of `markdown` unless you set `includeFurniture: true`.
+
+`pages: [5, 6, 7]` (v6.10.0) reads only those pages, from 1, in the order given, so several processes can share one PDF. Use `countPdfPages()` to split it. Header and footer labels and heading levels need every page, so merge the parts read by `recognizePdfStream()` and call `finishPages(pages)` once:
+
+```ts
+import { countPdfPages, finishPages, recognizePdfStream } from "ppu-paddle-ocr/pdf";
+
+const parts = [];
+for await (const page of recognizePdfStream(service, pdfBytes, { pages: [1, 2, 3] })) parts.push(page);
+// ...the other processes' pages, in page order
+const pages = finishPages(parts);
+```
+
+A wrapper passed instead of the service can return more fields than a document page; each yielded page keeps them, typed as `PdfPage<T>`.
+
+## A second OCR engine inside the pipeline
+
+`recognizeDocument()` and `recognizeDocumentPage()` take two hooks (v6.10.0):
+
+```ts
+await service.recognizeDocument(image, {
+  // After orientation, unwarping and layout. A line with text keeps it; the others are recognized.
+  textLines: async ({ canvas, sameFrame, regions, formulasRead }) => [{ box }, { box, text, confidence }],
+  // false reads the formula region as text.
+  readFormula: ({ region, regions, sameFrame }) => true,
+});
+```
+
+`canvas` is the page text is read from, with the formulas that were read painted over. `sameFrame` is true when the page was not turned, straightened or flattened, so boxes found on the input image still fit. Lines on known text or on a formula that was read are dropped.
 
 ## Other scripts, right-to-left, and vertical text
 

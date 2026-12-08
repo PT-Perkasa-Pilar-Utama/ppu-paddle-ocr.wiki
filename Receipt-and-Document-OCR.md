@@ -55,7 +55,13 @@ Boxes in the result are in the coordinates of the image you passed in, not of th
 
 Use it for photos of paper that is not flat. Do not use it for flat scans and screenshots: the stage measures them as flat and skips them, so you pay for the model run and the image does not change.
 
-The stage reads the page's shape twice. It keeps the correction only when the second look shows at most 95% of the first look's distortion. Otherwise it returns the input untouched, and `service.unwarp(image)` reports why: `flat`, `no-gain`, `folded`, or `out-of-frame`.
+The stage reads the page's shape twice. It keeps the correction only when the second look shows at most 95% of the first look's distortion. Otherwise it returns the input untouched, and `service.unwarp(image)` reports why: `flat`, `no-gain`, `folded`, `out-of-frame`, or `landscape`, with the measured `distortion` in degrees.
+
+Since v6.10.0:
+
+- `unwarping.flatLimitDegrees` sets the flat limit (default 1). Flat pages measured a median of 1.3 degrees, curled photos 5.0, so raise it to about 3 when every page goes through the stage.
+- `unwarping.skipLandscape: true` leaves pages wider than tall alone; the model's input is portrait and squeezes a slide.
+- `unwarping.method: "arbdr"` uses ArbDR (Apache-2.0, three models, about 95 MB) instead of UVDoc. With snow-ocr reading the pages, 130 DocUNet photos scored 0.8603 word F1 with it against 0.7794 with UVDoc, at about twice the time. Its flat check is the bend after scale and rotation are removed (default limit 2). On the synthetic curl below it read 97.4% against UVDoc's 98.2%.
 
 Measured on `assets/receipt.jpg` (720 x 1280), default PP-OCRv6 tiny models, Apple Silicon CPU, character accuracy = 1 - Levenshtein distance / ground-truth length. The curled inputs are computed curls of that photo, not real photos of curled paper.
 

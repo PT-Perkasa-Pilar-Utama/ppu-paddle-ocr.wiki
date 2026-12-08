@@ -155,7 +155,7 @@ ppu-paddle-ocr stream "scans/*.png" --json     # NDJSON, one object per line
 
 ### document
 
-Reads whole pages, images or PDFs, as Markdown: layout in reading order, tables as HTML, and formulas as LaTeX. It loads about 263 MB of models. PDF input needs the `@embedpdf/pdfium` package, and the standalone binaries include it.
+Reads whole pages, images or PDFs, as Markdown: layout in reading order, tables as HTML, and formulas as LaTeX. It loads about 186 MB of models. PDF input needs the `@embedpdf/pdfium` package, and the standalone binaries include it.
 
 ```bash
 ppu-paddle-ocr document report.pdf -o report.md
@@ -174,7 +174,7 @@ time in CI or a Docker build so the first `recognize` pays no download latency:
 ppu-paddle-ocr download-models       # fetch the default v6 models into the cache
 ppu-paddle-ocr clear-cache           # remove them (e.g. after a model upgrade)
 ppu-paddle-ocr download-models --unwarp   # also cache the unwarping model (~30 MB)
-ppu-paddle-ocr download-models --document # also cache the document models (~263 MB)
+ppu-paddle-ocr download-models --document # also cache the document models (~186 MB)
 ```
 
 ### models
@@ -239,7 +239,7 @@ Boxes stay in the coordinates of the input image. The stage leaves a flat page a
 | `--no-textline-orientation`   | Do not check for upside-down text lines                            |
 | `--no-tables`                 | Return tables as text                                              |
 | `--accurate-tables`           | Read tables with larger models (adds ~497 MB)                      |
-| `--no-formulas`               | Do not read formulas as LaTeX (saves a ~118 MB model)              |
+| `--no-formulas`               | Do not read formulas as LaTeX (saves a ~41 MB model)              |
 | `--scripts <presets>`         | Comma-separated presets, or `hebrew`, that also read every line    |
 | `--include-furniture`         | Keep page headers, footers, and page numbers in the Markdown       |
 | `--no-text-layer`             | (PDF) Read every page with OCR                                     |

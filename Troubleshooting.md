@@ -132,7 +132,7 @@ Check, in order:
 3. **WebGPU available but not used?** Check `await isWebGpuAvailable()`. If it returns false, your browser/OS doesn't support it.
 4. **INT8 on Apple Silicon**: INT8 is slower than FP32 on M-series chips. Use FP32. See [[Custom Models]].
 5. **Engine**: `canvas-native` is lighter to load but `opencv` produces slightly tighter detection boxes. The speed delta on small images is small.
-6. **Did a GPU provider fall back to CPU?** With `executionProviders: ["cuda", "cpu"]`, a CUDA session that fails to build is rebuilt on CPU without throwing. Pass `session.onSessionFallback` (v6.6.0+) to find out. It receives the original error, once for each model session that fell back.
+6. **Did a GPU provider fall back to CPU?** With `executionProviders: ["cuda", "cpu"]`, a CUDA session that fails to build is rebuilt on CPU without throwing. Pass `session.onSessionFallback` (v6.6.0+) to find out. It receives the original error, once for each model session that fell back. To put only some models on the GPU, use `sessions` (v6.10.0); see [[Custom Models]].
 
 ## Garbled or missing text on a photo of curled or tilted paper
 

@@ -98,9 +98,24 @@ const service = new PaddleOcrService({
 
 The model must take a `[1, 3, 712, 488]` image and return the deformation grid as `[1, 2, rows, columns]`. The stock PaddleOCR `UVDoc.onnx` returns a corrected image and is rejected. `examples/export-unwarping-grid-onnx.py` in the repo cuts it at the grid and leaves the weights unchanged. See [[Receipt and Document OCR]] for when to enable the stage.
 
+With `unwarping.method: "arbdr"` (v6.10.0) the stage loads ArbDR's three models instead, from `ARBDR_MODEL`. Override them with `model.arbdrLnet`, `model.arbdrCnet` and `model.arbdrFnet`; `model.unwarping` is the UVDoc file and throws with ArbDR. `downloadModels({ arbdr: true })` caches them.
+
 ## Document pipeline models
 
-Each model of the document pipeline can be replaced through `model`, as a path, URL, or `ArrayBuffer`: `layout`, `orientation`, `textlineOrientation`, `table`, `accurateTable`, `tableCells`, `formulaEncoder`, `formulaDecoder`, and `formulaTokenizer`. The default links are in `DOCUMENT_MODEL_URLS` and `ACCURATE_TABLE_MODEL`, and the Hebrew reader's in `HEBREW_MODEL`. See [[Document Pipeline and PDF]].
+Each model of the document pipeline can be replaced through `model`, as a path, URL, or `ArrayBuffer`: `layout`, `orientation`, `textlineOrientation`, `table`, `accurateTable`, `tableCells`, `formulaEncoder`, `formulaDecoder`, `formulaDecoderWithPast`, and `formulaTokenizer`. The default links are in `DOCUMENT_MODEL_URLS` and `ACCURATE_TABLE_MODEL`, and the Hebrew reader's in `HEBREW_MODEL`. See [[Document Pipeline and PDF]].
+
+## One model on another device
+
+`sessions` (v6.10.0) sets ONNX Runtime options for one model, by its key in `model`, over `session`. Fixed-shape models such as layout and unwarping get faster on CUDA, while models fed text lines of many widths get slower:
+
+```ts
+new PaddleOcrService({
+  session: { executionProviders: ["cpu"] },
+  sessions: { layout: { executionProviders: ["cuda"] }, unwarping: { executionProviders: ["cuda"] } },
+});
+```
+
+The recognizers of `document.scripts` count as `recognition`, both formula decoder files as `formulaDecoder`, and ArbDR's three files as `unwarping`. When one model's providers fail, the fallback changes only the list that model used.
 
 ## Hot-swapping models
 
