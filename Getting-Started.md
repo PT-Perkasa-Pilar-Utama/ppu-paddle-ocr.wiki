@@ -101,7 +101,7 @@ If you only need to know **where** the text is - layout analysis, region croppin
 
 ```ts
 const { boxes } = await service.detect(image);
-// boxes: { x, y, width, height }[] in original image coordinates
+// boxes: { x, y, width, height }[] in original image coordinates, in reading order (v6.12.0)
 
 // PNG crops of each region, index-aligned with boxes
 const { crops } = await service.detect(image, { crop: true });

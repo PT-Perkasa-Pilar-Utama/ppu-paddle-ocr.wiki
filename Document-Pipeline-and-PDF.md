@@ -100,7 +100,7 @@ new PaddleOcrService({ document: { enabled: true, scripts: ["v5-arabic-mobile", 
 - Each entry is a model preset name, or `"hebrew"`. Each one loads one more model.
 - Arabic and Hebrew text come out in reading order, and numbers and Latin words inside them keep their own order.
 - `"hebrew"` loads the light-svtrv2small model of [Rivok/paddleocr-hebrew](https://huggingface.co/Rivok/paddleocr-hebrew) (about 55 MB, Apache-2.0). It is not a PaddleOCR model.
-- Vertical Japanese and Chinese are read column by column from the right. The default models have no kana, so read Japanese with `model: MODEL_PRESETS["v5-mobile"]`.
+- Vertical Japanese and Chinese are read column by column from the right, and since v6.12.0 so is a short vertical line beside horizontal text, such as a title or a two-character label. The default models have no kana, so read Japanese with `model: MODEL_PRESETS["v5-mobile"]`.
 
 See [[Multilingual Setup]] for the presets.
 

@@ -81,4 +81,4 @@ In the document pipeline (v6.8.0), `document.scripts` adds readers for other scr
 new PaddleOcrService({ document: { enabled: true, scripts: ["v5-arabic-mobile", "hebrew"] } });
 ```
 
-Vertical Japanese is read column by column from the right with `model: MODEL_PRESETS["v5-mobile"]`; the default models have no kana. See [[Document Pipeline and PDF]].
+Since v6.12.0, `recognize()` reads vertical Chinese and Japanese with every strategy, column by column from the right, after any horizontal lines. It also reads a short vertical line beside horizontal text, such as a title or a two-character label, and `recognizeDocument()` places those lines by layout. Vertical Japanese needs `model: MODEL_PRESETS["v5-mobile"]`; the default models have no kana. A two-character column whose characters are only strokes, such as one-two, can still be missed. See [[Document Pipeline and PDF]].
